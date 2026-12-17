@@ -463,3 +463,67 @@ test("add-entry modal stays on vault, traps focus, cancels cleanly and fits mobi
   await expect(page).toHaveURL(/\/vault$/);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
+
+test("confirmed mutations remain successful when a separate list refresh is unavailable", async ({
+  page,
+}) => {
+  await register(page);
+  let creates = 0;
+  let listReads = 0;
+  await page.route("**/api/vault/items", (route) => {
+    if (route.request().method() === "GET") {
+      listReads++;
+      return route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: JSON.stringify({
+          error: {
+            code: "DATABASE_UNAVAILABLE",
+            message: "Database unavailable. Retry shortly.",
+          },
+        }),
+      });
+    }
+    if (route.request().method() === "POST") creates++;
+    return route.continue();
+  });
+  await page.getByRole("button", { name: "Add entry", exact: true }).click();
+  await page
+    .getByRole("combobox", { name: "Entry type", exact: true })
+    .selectOption("note");
+  await page.getByLabel("Title", { exact: true }).fill("Confirmed note");
+  await page
+    .getByRole("textbox", { name: "Note", exact: true })
+    .fill("Synthetic saved content");
+  await page.getByLabel("Tags").fill(Array(11).fill("repeat").join(", "));
+  await page.getByRole("button", { name: "Save entry", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page
+    .locator(".entry-row")
+    .filter({ hasText: "Confirmed note" })
+    .click();
+  await page.getByRole("link", { name: "Edit entry" }).click();
+  await page
+    .getByLabel("Title", { exact: true })
+    .fill("Updated confirmed note");
+  await page.getByRole("button", { name: "Save entry", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Updated confirmed note" }),
+  ).toBeVisible();
+  await page
+    .getByRole("link", { name: "All entries", exact: true })
+    .first()
+    .click();
+  await page.getByRole("button", { name: "Refresh entries" }).click();
+  await expect(page.getByRole("status")).toContainText("Database unavailable");
+  await page
+    .locator(".entry-row")
+    .filter({ hasText: "Updated confirmed note" })
+    .click();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Delete entry" }).click();
+  await expect(page).toHaveURL(/\/vault$/);
+  await expect(page.locator(".entry-row")).toHaveCount(0);
+  expect(creates).toBe(1);
+  expect(listReads).toBe(1);
+});

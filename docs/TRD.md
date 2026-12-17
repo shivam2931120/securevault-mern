@@ -1,6 +1,8 @@
 # SecureVault MERN — Technical Requirements Document
 
-Version: 1.0 · 16 December 2026 · Companion to the PRD
+Version: 1.1 · Original specification 16 December 2026; session amendments 18 December 2026
+
+Current repository contract incorporates the user’s Vercel/Atlas deployment and modal-entry instructions; original root inputs are preserved. See [compliance audit](COMPLIANCE-AUDIT.md).
 
 ## 1. Engineering objective and boundaries
 
@@ -52,7 +54,7 @@ Use modules for auth and vault. Controllers parse requests and send responses; s
 
 ## 3. Deployment and trust boundary
 
-Production: one HTTPS origin. Express serves /api and the built client; SPA fallback excludes /api. Development: Vite at localhost:5173 proxies /api to Express at localhost:4000. Client uses relative /api URLs and credentials: same-origin. No wildcard credentialed CORS or browser-accessible Mongo URI.
+Production: one HTTPS origin. On Vercel, static hosting serves the built React client and /api is rewritten to a listener-free Express Node function; SPA fallback excludes /api. MongoDB connections/index initialization are shared across warm concurrent invocations and rate limits use shared Mongo counters. Standalone Node/Docker still uses Express for both API and built client. Development: Vite at localhost:5173 proxies /api to Express at localhost:4000. Client uses relative /api URLs and credentials: same-origin. No wildcard credentialed CORS or browser-accessible Mongo URI.
 
 ```mermaid
 flowchart TD
@@ -204,7 +206,7 @@ Rate limits: registration 10/hour/IP; login and params share a budget of 30 atte
 
 One typed fetch wrapper handles relative API URLs, JSON, credentials, 204 without attempting JSON parsing, abort signals, and structured errors. Avoid a second query/cache library unless justified. Every protected 401 clears secrets and sends the user to login. No infinite retry of mutations. A 403 explains a request-origin configuration problem without leaking internals.
 
-Only update local records after confirmed server success. On a failed save keep the current unlocked draft and offer retry; if the vault locks, discard it. A revision conflict preserves the draft while unlocked and offers explicit reload/discard rather than an overwrite retry. Cancel stale fetch/decrypt work on navigation and lock. Do not insert server error messages as HTML.
+Only update local records after confirmed server success. Successful create/update responses supply the encrypted authoritative item; the browser authenticates/decrypts that item and updates its memory cache. Successful DELETE removes its confirmed item locally. These results do not depend on a second list fetch. Manual refresh remains available and preserves displayed records on failure. On a failed save keep the current unlocked draft and offer retry; if the vault locks, discard it. A revision conflict preserves the draft while unlocked and offers explicit reload/discard rather than an overwrite retry. Cancel stale fetch/decrypt work on navigation and lock. Do not insert server error messages as HTML.
 
 For clipboard, use navigator.clipboard.writeText on an explicit user gesture. Announce failure honestly. Do not automatically read/overwrite the clipboard later: browser permissions and unrelated user copying make reliable auto-clear impossible to promise.
 

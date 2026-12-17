@@ -9,7 +9,7 @@ The implementation is not the entire assessment. Do not submit this checklist as
 - [x] Required README topics, API, security, walkthrough and provenance documented.
 - [x] Final local verification recorded in TEST-REPORT.
 - [x] Public repository created and anonymous access verified: https://github.com/shivam2931120/securevault-mern
-- [x] GitHub Actions run 50133637447 on 3e6f619 completed successfully, including test-isolation follow-up.
+- [x] GitHub Actions run 50145447665 on f87e447 completed successfully; follow-up audit verification is recorded in TEST-REPORT.
 - [ ] 3–5 real Code0 activities with prompts, assistance, independent verification, outcomes and evidence.
 - [ ] Shivam reviews source and answers explain-back questions independently.
 - [x] Vercel target supplied; UI, HTTPS, API health, SPA routes and fonts verified at https://securevault-mern.vercel.app.
@@ -18,4 +18,4 @@ The implementation is not the entire assessment. Do not submit this checklist as
 - [ ] Actual submission destination known; placeholders are not destinations.
 - [ ] Submission sent by Shivam or explicitly authorized, with acknowledgement retained.
 
-No assessment email or form has been sent. The activity log remains Pending. A tested local demonstration plus real screenshots satisfies the supplied demo format; public hosting is optional in the assessment but requested in this session, so its missing target remains an outstanding task.
+No assessment email or form has been sent. The activity log remains Pending. A tested local demonstration plus real screenshots satisfies the supplied demo format; public hosting is optional in the assessment but requested in this session, and is now deployed and verified.

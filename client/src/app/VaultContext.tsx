@@ -29,6 +29,8 @@ type State = {
   open: (identity: Identity, key: CryptoKey, expected: number) => Promise<void>;
   unlock: (password: string) => Promise<void>;
   refresh: () => Promise<void>;
+  acceptSaved: (item: StoredItem, expected: number) => Promise<void>;
+  removeSaved: (id: string, expected: number) => void;
 };
 const Context = createContext<State | null>(null);
 export function VaultProvider({ children }: { children: ReactNode }) {
@@ -95,6 +97,21 @@ export function VaultProvider({ children }: { children: ReactNode }) {
   };
   const refresh = async () => {
     if (key.current) await load(key.current, generation.current);
+  };
+  const acceptSaved = async (item: StoredItem, expected: number) => {
+    if (!key.current || generation.current !== expected) return;
+    const content = await decryptEntry(key.current, item);
+    if (generation.current !== expected) return;
+    setEntries((current) =>
+      [
+        { ...item, content },
+        ...current.filter((entry) => entry.id !== item.id),
+      ].sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt)),
+    );
+  };
+  const removeSaved = (id: string, expected: number) => {
+    if (generation.current === expected)
+      setEntries((current) => current.filter((entry) => entry.id !== id));
   };
   const logout = async () => {
     setBooting(true);
@@ -194,6 +211,8 @@ export function VaultProvider({ children }: { children: ReactNode }) {
         open,
         unlock,
         refresh,
+        acceptSaved,
+        removeSaved,
       }}
     >
       {children}

@@ -59,8 +59,8 @@ export const registerSchema = loginSchema
   });
 const tags = z
   .array(z.string().trim().min(1).max(24))
-  .max(10)
-  .transform((v) => [...new Set(v)]);
+  .transform((v) => [...new Set(v)])
+  .pipe(z.array(z.string()).max(10));
 const common = {
   title: z.string().trim().min(1).max(100),
   tags,

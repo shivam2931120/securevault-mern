@@ -1,19 +1,19 @@
 # Requirements traceability
 
-Statuses apply to evidenced behavior, not assessment submission. Final test commands and limitations are recorded in TEST-REPORT.md. Code0 activity cannot be inferred from Codex use.
+Statuses apply to evidenced behavior, not assessment submission. Final test commands and limitations are recorded in TEST-REPORT.md. Current source/spec audit and approved changes are in [COMPLIANCE-AUDIT.md](COMPLIANCE-AUDIT.md). Code0 activity cannot be inferred from Codex use.
 
 | ID | Requirement | Status | Implementation | Evidence |
 |---|---|---|---|---|
 | P-01 | Registration, normalization, confirmation and recovery notice | Verified | Auth.tsx; shared schemas; authRoutes.ts | API registration tests; E2E register |
 | P-02 | Login/logout, session restoration and local unlock | Verified | Auth.tsx; VaultContext.tsx; auth.ts | API sessions; E2E; production restart smoke |
 | P-03 | Server identity separate from local key | Verified | auth.ts; crypto.ts; VaultContext.tsx | Key separation test; reload-to-locked browser checks |
-| P-04 | Password/note CRUD with atomic revisions | Verified | Entries.tsx; vaultRoutes.ts; models.ts | Real Mongo CRUD/ownership tests; E2E happy path |
+| P-04 | Password/note CRUD with atomic revisions | Verified | Entries.tsx; EntryForm.tsx; VaultContext.tsx; vaultRoutes.ts; models.ts | Real Mongo CRUD/ownership tests; E2E happy path |
 | P-05 | Local search excluding passwords, type/favourite filters | Verified | Entries.tsx | E2E password search exclusion, note filter and favourites |
 | P-06 | Cryptographic generator with explicit copy/insert/save | Verified | generator.ts; Generator.tsx; EntryForm | Generator property tests; RTL explicit insertion; E2E generator |
 | P-07 | Manual/idle/cross-tab lock and late-result cleanup | Verified | VaultContext.tsx; App.tsx | E2E idle, cross-tab, delayed refresh and draft cleanup |
 | P-08 | Mask/reveal, honest clipboard success/failure | Verified | Entries.tsx; Generator.tsx | E2E reveal/clipboard denial; resolved writes alone produce success in source |
 | P-09 | Auth, ownership, validation, errors and MongoDB | Verified | server/src; shared schemas | API suite with actual MongoDB; rate/body/origin/ownership checks |
-| P-10 | Responsive, accessible states and controls | Verified | styles.css; client features | Desktop/mobile captures; E2E failures/unreadable items, axe WCAG2 A/AA scans and keyboard Enter activation |
+| P-10 | Responsive, accessible states and controls | Verified | styles.css; client features | Desktop/mobile captures; modal focus/dismissal/save; E2E failures/unreadable items, axe WCAG2 A/AA scans and keyboard Enter activation |
 | P-11 | Tests, CI, documentation and actual Code0 evidence | Blocked | tests; .github; docs | Tests exist/run; Code0 and submission remain Pending |
 | P-12 | Optional count summary; sorting deferred | Implemented | EntryList | Count visible; title/date sort not implemented |
 | P-13 | Optional themes/animation | Deferred | — | Deferred; static restrained interface |
@@ -27,7 +27,7 @@ Statuses apply to evidenced behavior, not assessment submission. Final test comm
 | All nine README topics | Implemented | README includes each topic; actual Code0 section visibly Pending |
 | Automated/manual demonstration | Implemented | Test commands and actual synthetic screenshots |
 | Public GitHub repository | Verified | https://github.com/shivam2931120/securevault-mern — PUBLIC metadata and anonymous HTTP 200 |
-| Actual successful CI | Verified | GitHub Actions run 50133637447 on 3e6f619 passed install, lint, types, 17 tests, build, 5 E2E scenarios and production smoke |
+| Actual successful CI | Verified | GitHub Actions run 50145447665 on f87e447 passed install, lint, types, 19 tests, build, 6 E2E scenarios and production smoke; audit follow-up results in TEST-REPORT |
 | 3–5 actual Code0 activities | Blocked | No activity records provided; run checkpoints in VS Code and save evidence |
 | Independent understanding | Blocked | Walkthrough/reference answers prepared; Shivam must review and explain |
 | Live deployment | Verified | https://securevault-mern.vercel.app — Atlas readiness 200, real browser password/note CRUD, reload/unlock, login/logout and encrypted Atlas record inspection passed |
@@ -37,7 +37,7 @@ Statuses apply to evidenced behavior, not assessment submission. Final test comm
 
 | ID | Evidence |
 |---|---|
-| T-01 | tests/crypto.test.ts — strict content/envelope inputs, sizes, URL/UUID/base64, owner injection |
+| T-01 | tests/crypto.test.ts — strict content/envelope inputs, deduplicated tag limits, sizes, URL/UUID/base64, owner injection |
 | T-02 | tests/crypto.test.ts — password/note round trips, wrong password and tag/IV/AAD tampering; stored-response regression |
 | T-03 | tests/crypto.test.ts — separate salts/roles and nonextractable AES key |
 | T-04 | tests/crypto.test.ts — class coverage, exclusions, lengths, invalid settings |

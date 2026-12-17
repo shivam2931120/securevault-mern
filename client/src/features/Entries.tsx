@@ -192,7 +192,7 @@ export function EntryDetail() {
         method: "DELETE",
         body: { revision: item.revision },
       });
-      await vault.refresh();
+      vault.removeSaved(item.id, expected);
       if (expected === vault.generation.current) navigate("/vault");
     } catch (e) {
       if (expected === vault.generation.current) {

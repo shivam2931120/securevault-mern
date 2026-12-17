@@ -1,6 +1,8 @@
 # SecureVault MERN — Product Requirements Document
 
-Version: 1.0 · Prepared for Shivam · 16 December 2026
+Version: 1.1 · Original specification 16 December 2026; session amendments 18 December 2026
+
+Current repository contract: this document incorporates the user’s later terminal design, Vercel hosting and modal-entry instructions. The root numbered documents remain the original inputs. See [compliance audit](COMPLIANCE-AUDIT.md).
 
 ## 1. Purpose and document status
 
@@ -84,7 +86,7 @@ Create → inspect → reveal or copy → edit → save → delete with confirma
 Acceptance:
 - Password entry fields: title, username (optional), password, URL (optional), tags, favourite flag.
 - Secure note fields: title, note text, tags, favourite flag.
-- Title: 1–100 trimmed characters. Password: 1–512 characters. Username: up to 254. URL: optional, at most 2,048, http/https only. Notes: up to 10,000 characters, required for secure-note entries. At most 10 tags, each 1–24 characters after trimming and deduplication.
+- Title: 1–100 trimmed characters. Password: 1–512 characters. Username: up to 254. URL: optional, at most 2,048, http/https only. Notes: up to 10,000 characters, required for secure-note entries. At most 10 distinct tags after trimming and deduplication, each 1–24 characters.
 - Title, type, tags, and all content fields are encrypted in the stored item payload.
 - Passwords are masked by default and after navigating away.
 - Delete requires a clearly labelled confirmation and removes only the selected owner's entry.
@@ -123,9 +125,9 @@ Acceptance:
 
 ## 6. Product experience
 
-Routes: /register, /login, /vault, /vault/new, /vault/:id, /vault/:id/edit, /generator. Lock is an authentication-layout state rather than a public data page.
+Routes: /register, /login, /vault, /vault/:id, /vault/:id/edit, /generator. Add entry opens a modal over /vault, without navigation; successful Save closes it, Cancel/close/Escape discard it. A failed save preserves the unlocked draft. The legacy /vault/new URL redirects to /vault. Lock is an authentication-layout state rather than a public data page.
 
-Visual direction: restrained vault dashboard, slate surfaces, one blue accent, readable typography, clear spacing, and a compact navigation area. Prefer consistency over elaborate animation. Mobile navigation must fit a 360px screen. Use text labels alongside important icons.
+Visual direction, as amended by the user: restrained Terminal CLI, dark only, black #0a0a0a, green #33ff00 primary, amber accents, self-hosted JetBrains Mono, square bordered panes, subtle scanlines and minimal copy. See DESIGN.md. Mobile navigation and dialogs must fit a 360px screen. Use text labels alongside important icons.
 
 The list displays decrypted title, entry type, favourite state, and updated time. Never display password values in list previews. Use forms with visible labels, keyboard focus, inline validation, and a single obvious primary action. Dialogs trap focus, close safely, and restore focus to the trigger. Destructive actions need confirmation. Status announcements must be available to assistive technologies.
 

@@ -33,6 +33,9 @@ describe("T-01 shared schemas", () => {
       tags: ["test"],
     });
     expect(
+      contentSchema.parse({ ...content, tags: Array(11).fill(" test ") }).tags,
+    ).toEqual(["test"]);
+    expect(
       contentSchema.parse({
         type: "note",
         title: "A",
@@ -50,7 +53,7 @@ describe("T-01 shared schemas", () => {
       { password: "x".repeat(513) },
       { username: "x".repeat(255) },
       { url: "javascript:alert(1)" },
-      { tags: Array(11).fill("a") },
+      { tags: Array.from({ length: 11 }, (_, i) => `tag${i}`) },
       { tags: ["x".repeat(25)] },
       { userId: "forged" },
     ])

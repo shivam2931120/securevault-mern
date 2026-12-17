@@ -74,16 +74,25 @@ export function EntryForm({ onSaved, onBusyChange }: EntryFormProps = {}) {
       const itemId = id ?? crypto.randomUUID();
       const envelope = await encryptEntry(key, itemId, content);
       if (!active.current || expected !== vault.generation.current) return;
+      let saved: StoredItem;
       if (id) {
         const { id: ignored, ...body } = envelope;
         void ignored;
-        await api<{ item: StoredItem }>(`/vault/items/${id}`, {
-          method: "PATCH",
-          body: { ...body, revision },
-        });
-      } else await api("/vault/items", { method: "POST", body: envelope });
+        ({ item: saved } = await api<{ item: StoredItem }>(
+          `/vault/items/${id}`,
+          {
+            method: "PATCH",
+            body: { ...body, revision },
+          },
+        ));
+      } else {
+        ({ item: saved } = await api<{ item: StoredItem }>("/vault/items", {
+          method: "POST",
+          body: envelope,
+        }));
+      }
       if (!active.current || expected !== vault.generation.current) return;
-      await vault.refresh();
+      await vault.acceptSaved(saved, expected);
       if (active.current && expected === vault.generation.current) {
         if (onSaved) onSaved();
         else navigate(`/vault/${itemId}`);

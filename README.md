@@ -80,4 +80,4 @@ Fresh source written for this project; no code copied from the earlier Next.js/m
 
 Not an audited password manager. No recovery, password changes, MFA, autofill, migration, sharing, offline mode or integrations. Browser compromise can expose unlocked data. Weak passwords permit offline guessing; params enables email enumeration; a derived login secret can be replayed. Clipboard clearing and physical JavaScript memory erasure are not guaranteed. Small-vault loading/search and standalone in-memory rate limits limit scale; Vercel uses shared MongoDB counters. [Complete limitations](docs/SECURITY.md).
 
-[PRD](docs/PRD.md) · [TRD](docs/TRD.md) · [requirements/evidence](docs/REQUIREMENTS-TRACEABILITY.md) · [submission checklist](docs/SUBMISSION-CHECKLIST.md).
+[PRD](docs/PRD.md) · [TRD](docs/TRD.md) · [requirements/evidence](docs/REQUIREMENTS-TRACEABILITY.md) · [compliance audit](docs/COMPLIANCE-AUDIT.md) · [submission checklist](docs/SUBMISSION-CHECKLIST.md).

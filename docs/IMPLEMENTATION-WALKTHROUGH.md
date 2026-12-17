@@ -8,7 +8,9 @@
 | client/src/app/App.tsx | Select boot/login/locked/unlocked layouts; navigation and required routes. Sensitive pages unmount on lock. |
 | client/src/app/VaultContext.tsx | Memory-only key and decrypted cache; session restore, decrypt/load, generation-aware lock, idle deadlines and cross-tab events. |
 | client/src/features/Auth.tsx | Registration/login/local unlock forms; preserve exact password, clear fields after processing, explain recovery. |
-| client/src/features/Entries.tsx | List/search/type/favourite filters, detail/reveal/delete, validated forms and conflict recovery. |
+| client/src/features/Entries.tsx | List/search/type/favourite filters, detail/reveal/delete and modal trigger. |
+| client/src/features/EntryForm.tsx | Shared validated create/edit forms, encrypted mutations and conflict recovery. |
+| client/src/features/NewEntryDialog.tsx | Native modal, persistent actions, focus lifecycle and safe dismissal. |
 | client/src/features/Generator.tsx | Local generator controls and explicit copy/insert feedback. |
 | client/src/lib/crypto.ts | Protocol v1 derivation, verifier, AES-GCM envelopes and plaintext schema validation. |
 | client/src/lib/generator.ts | Crypto randomness, byte rejection sampling and complete-candidate rejection for unbiased class coverage. |
@@ -48,7 +50,7 @@ Registration generates independent authSalt and vaultSalt in the browser. PBKDF2
 2. The browser creates a UUID, serializes content, creates a fresh IV, and encrypts with AES-GCM using the UUID in AAD.
 3. api sends only envelope metadata/ciphertext. Express enforces Origin, JSON, body size, session, rate limit and schema.
 4. The authenticated user ID is added by the server; caller owner fields fail validation. Mongoose writes ciphertext and revision 1.
-5. refresh retrieves the owner's encrypted list, strips response metadata at the encryption boundary, authenticates/decrypts each envelope and validates plaintext. Corrupt entries become individual unreadable records.
+5. The confirmed mutation response is authenticated/decrypted and added to the memory cache without a second list request. Initial load and manual refresh retrieve/decrypt the owner's list; corrupt entries become individual unreadable records.
 6. React displays the decrypted title and safe fields. Searches remain local and intentionally exclude password values.
 
 The server can authorize opaque ciphertext because ownership is independent metadata established by the session. Encryption never replaces authorization. Updates match UUID + authenticated user + expected revision atomically and increment revision. Concurrent stale saves receive 409; a different user's UUID receives 404. The UI preserves an unlocked draft on failure and offers explicit reload/discard.
