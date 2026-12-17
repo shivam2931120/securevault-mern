@@ -1,6 +1,6 @@
 # Code0 activity log
 
-Status: One actual CodeZero activity completed with Shivam’s test verification supplied. Two to four further activities remain Pending. Codex follow-up work and checks are identified separately.
+Status: Two actual CodeZero reviews supplied. Activity 1 includes Shivam’s test verification; activity 2 personal verification and a third actual activity remain Pending. Codex follow-up work and checks are identified separately.
 
 Setup: VS Code 1.151.0 / frigga.code0 2.3.4 installed. User screenshot confirms CodeZero opened with this repository and Codex selected. Ubuntu sandbox helper is now root-owned mode 4755; the prior launch blocker is resolved. Repository indexing state is not established by the supplied response.
 
@@ -28,27 +28,25 @@ Evidence: docs/code0-evidence/01-architecture-review.md; user-supplied screensho
 
 ## Activity 2 — MongoDB models and encrypted CRUD
 
-Status: Pending
+Status: Review performed; Shivam’s independent verification Pending
 
-Prompt to run:
+Date/time: User supplied response 18 December 2026 (Asia/Kolkata); exact execution time unavailable.
 
-> Trace User, Session, and VaultItem from validation to Mongoose. Review or help implement encrypted CRUD according to the TRD. Every item query must use the authenticated session owner, strict envelope validation, UUID uniqueness, and revision checks. Show how duplicate IDs and stale edits are handled. Explain what the server cannot validate because content is encrypted.
+Code0 version/provider: Installed frigga.code0 2.3.4; same Codex setup as activity 1.
 
-Date/time and timezone: Not recorded
+Prompt and actual response: [User-supplied review evidence](code0-evidence/02-mongo-crud-review.md).
 
-Code0 version/provider: Not observed
+Help received: Confirmed ownership, strict envelopes, UUID indexing, atomic revisions and lost-create reconciliation. Identified weaker item model validators and accurately explained server crypto and memory-only retry limits.
 
-What Code0 helped with: Pending actual response
+Accepted/changed/rejected: Codex independently confirmed the model gap and added VaultItem validators reusing shared rules, plus a direct-model MongoDB regression. Kept memory-only retry state and exact matching as intentional safeguards; did not describe the review as an API authorization defect or promise persisted retry recovery.
 
-Accepted/changed/rejected suggestions: Pending
+Files: server/src/modules/models.ts; tests/api.test.ts; API/SECURITY/TEST-REPORT and evidence documentation.
 
-Files/commit: Pending actual activity
+Independent verification: Codex results are in TEST-REPORT. Shivam’s `npm test -- tests/api.test.ts` result and explanation remain Pending; prior screenshots establish activity 1's earlier run, not this new regression.
 
-Independent verification and result: Pending; use actual commands and observations
+Outcome: Useful scoped additional model protection; actual personal verification still Pending.
 
-Outcome: Pending
-
-Evidence path: No evidence exists yet. Suggested: docs/code0-evidence/02.md
+Evidence: docs/code0-evidence/02-mongo-crud-review.md and user-pasted CodeZero response in the conversation.
 
 ## Activity 3 — Authentication and authorization review
 

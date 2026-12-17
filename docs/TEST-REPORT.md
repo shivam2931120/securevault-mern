@@ -122,3 +122,11 @@ After the fix, lint/typecheck, all 19 tests and production build passed; no rate
 Vercel deployment `dpl_9Sta7a4DWxSfYA59qYEj7NiyPtgs` is Ready after the initialization change. Live checks returned health/readiness 200, unauthenticated me 401, unknown API JSON 404 and untrusted Origin 403. No personal account or vault data was read.
 
 [GitHub Actions run 50152653703](https://github.com/shivam2931120/securevault-mern/actions/runs/50152653703) passed on `b138988`: lint/typecheck, 19 tests, build, all 11 browser scenarios and production restart smoke.
+
+## CodeZero activity 2 — model validation follow-up
+
+Shivam supplied a second actual CodeZero source review, recorded in code0-evidence/02-mongo-crud-review.md. The review confirmed owner-scoped CRUD, unique indexes, atomic revisions and exact lost-create reconciliation. It correctly identified weaker VaultItem document validation behind the already-strict API boundary. Codex added shared-rule field validators, without changing the public API or claiming raw Mongo writes are validated.
+
+A new actual MongoDB integration test creates one valid document, rejects malformed/uppercase UUIDs, unsupported version, invalid/under/oversize ciphertext, wrong IV size, zero/negative/fractional revisions, and an invalid validated update. It verifies exactly one stored item remains and its IV is unchanged. This tests a direct-model writer rather than merely repeating API schema checks. Model casting and query-validator caveats are documented; memory-only retry lifetime and inability to validate encrypted plaintext remain intentional limits.
+
+Codex follow-up results: lint/typecheck pass, 20 tests pass in 5 files (14.19 seconds), production build passes. CodeZero ran no tests; Shivam's verification of this new regression remains Pending. His earlier 19-test/11-browser screenshots remain the evidence for activity 1. User-generated screenshot changes were preserved.

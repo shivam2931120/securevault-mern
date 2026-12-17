@@ -41,10 +41,12 @@ The original files in /home/shivam/SecureVault and root numbered copies remain h
 
 ## Remaining assessment gates
 
-1. Complete 3–5 actual Code0 activities with assistance received, independent checks, outcomes and evidence. Installation alone is insufficient. User subsequently supplied one actual architecture review on 18 December; user test verification is now supplied; further activities remain pending. See CODE0-ACTIVITY-LOG.
+1. Complete 3–5 actual Code0 activities with assistance received, independent checks, outcomes and evidence. Installation alone is insufficient. User supplied architecture and MongoDB/CRUD reviews on 18 December; activity 1 has user test verification, activity 2 verification and a third activity remain pending. See CODE0-ACTIVITY-LOG.
 2. Review source and answer explain-back questions personally.
 3. Confirm the original assessment's actual receipt time and submission destination; submit within its deadline and retain acknowledgement. No email/form has been sent.
 
 P-12 sorting and P-13 theme switching remain optional/deferred. Neither is a missing P0. No additional application features are required to close the identified implementation gaps.
 
 Actual CodeZero review follow-up: shared-cookie account/key pairing, fresh unlock parameters, ambiguous-create retry reconciliation and registration field errors were independently confirmed and addressed. Its persistence concern was corrected using scripts/smoke.mjs, which restarts the production Node process. See code0-evidence/01-architecture-review.md and TEST-REPORT.md.
+
+The second actual review led to additional VaultItem document validators reusing existing shared rules. The strict API boundary already enforced these fields; model-level direct-save/validated-update behavior now has an independent MongoDB regression. Raw database writers, model casting/update-validator caveats and memory-only retry limits are documented without claiming ciphertext authentication on the server.

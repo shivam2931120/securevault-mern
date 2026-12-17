@@ -1,3 +1,3 @@
 # Actual Code0 evidence
 
-One user-supplied CodeZero review is recorded in [01-architecture-review.md](01-architecture-review.md). Shivam supplied passing test verification for that review. Further actual activities and personal explain-back remain pending. Save genuine redacted responses/screenshots here and link them from CODE0-ACTIVITY-LOG.md. Installation alone does not count as an activity. Never include credentials or real vault content.
+User-supplied CodeZero reviews: [architecture](01-architecture-review.md) and [MongoDB/CRUD](02-mongo-crud-review.md). Shivam supplied passing test verification for activity 1. Activity 2 personal verification, a third actual activity and personal explain-back remain pending. Link genuine redacted evidence from CODE0-ACTIVITY-LOG.md; installation alone is not an activity. Never include credentials or real vault content.

@@ -261,6 +261,42 @@ describe("T-07/08 real MongoDB encrypted CRUD and ownership", () => {
     expect(await VaultItem.countDocuments()).toBe(0);
   });
 });
+describe("item model validation behind the API boundary", () => {
+  it("rejects malformed direct model saves and validated updates without changing persisted data", async () => {
+    const { result } = await account();
+    const userId = result.body.data.user.id;
+    const envelope = item();
+    const valid = await VaultItem.create({ ...envelope, userId });
+    expect(valid.revision).toBe(1);
+    for (const patch of [
+      { id: "invalid" },
+      { id: "ABCDEFAB-1234-4321-8ABC-ABCDEFABCDEF" },
+      { cryptoVersion: 2 },
+      { encryptedData: "invalid-base64" },
+      { encryptedData: randomBytes(16).toString("base64") },
+      { encryptedData: randomBytes(65537).toString("base64") },
+      { iv: randomBytes(11).toString("base64") },
+      { revision: 0 },
+      { revision: -1 },
+      { revision: 1.5 },
+    ]) {
+      await expect(
+        VaultItem.create({ ...envelope, userId, ...patch }),
+      ).rejects.toMatchObject({ name: "ValidationError" });
+    }
+    await expect(
+      VaultItem.findOneAndUpdate(
+        { id: envelope.id, userId },
+        { $set: { iv: "invalid" } },
+        { runValidators: true },
+      ),
+    ).rejects.toMatchObject({ name: "ValidationError" });
+    expect(await VaultItem.countDocuments()).toBe(1);
+    expect((await VaultItem.findOne({ id: envelope.id }).lean())?.iv).toBe(
+      envelope.iv,
+    );
+  });
+});
 describe("T-09 protections and T-15/16 operational behavior", () => {
   it("rejects missing/bad Origin, wrong content type, oversize JSON, malformed IDs and unknown routes", async () => {
     for (const o of [undefined, "https://evil.example"]) {
