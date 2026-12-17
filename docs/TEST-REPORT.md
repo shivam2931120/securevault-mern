@@ -118,3 +118,7 @@ Shivam supplied VS Code terminal screenshots of his independent run: npm test pa
 Root cause: the warm function cached Express but constructed it during its first request. The function now creates Express/limiters once at instance initialization through createHandler; MongoDB connection reuse and shared counters remain. Invalid configuration is captured at initialization, leaving health available and readiness returning sanitized 503. Function tests construct configured/unconfigured instances before request processing, and assert no unexpected console errors. This follows the library’s [initialization guidance](https://express-rate-limit.mintlify.app/reference/error-codes#err-erl-created-in-request-handler), without disabling validation or rate limiting.
 
 After the fix, lint/typecheck, all 19 tests and production build passed; no rate-limiter diagnostic was emitted. Existing upstream Zod build annotations remain unrelated harmless build warnings. User-generated screenshot changes from his own browser run were preserved.
+
+Vercel deployment `dpl_9Sta7a4DWxSfYA59qYEj7NiyPtgs` is Ready after the initialization change. Live checks returned health/readiness 200, unauthenticated me 401, unknown API JSON 404 and untrusted Origin 403. No personal account or vault data was read.
+
+[GitHub Actions run 50152653703](https://github.com/shivam2931120/securevault-mern/actions/runs/50152653703) passed on `b138988`: lint/typecheck, 19 tests, build, all 11 browser scenarios and production restart smoke.
