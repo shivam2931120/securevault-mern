@@ -1,0 +1,20 @@
+# Submission gates
+
+The implementation is not the entire assessment. Do not submit this checklist as proof of Code0 use.
+
+- [x] Four supplied documents reviewed; original folder/repository preserved.
+- [x] Fresh MERN source with actual MongoDB and browser encryption.
+- [x] Strict validation, cookie sessions, ownership and revision checks.
+- [x] Core automated tests and running synthetic screenshots created.
+- [x] Required README topics, API, security, walkthrough and provenance documented.
+- [ ] Final verification after last changes recorded in TEST-REPORT.
+- [ ] Public repository created and anonymous access verified.
+- [ ] GitHub Actions run completed successfully (workflow file alone is insufficient).
+- [ ] 3–5 real Code0 activities with prompts, assistance, independent verification, outcomes and evidence.
+- [ ] Shivam reviews source and answers explain-back questions independently.
+- [ ] Optional live host/account/domain supplied and HTTPS deployment verified.
+- [ ] Actual assessment email receipt timestamp checked; deadline = receipt +72 hours.
+- [ ] Actual submission destination known; placeholders are not destinations.
+- [ ] Submission sent by Shivam or explicitly authorized, with acknowledgement retained.
+
+No assessment email or form has been sent. The activity log remains Pending. A tested local demonstration plus real screenshots satisfies the supplied demo format; public hosting is optional in the assessment but requested in this session, so its missing target remains an outstanding task.

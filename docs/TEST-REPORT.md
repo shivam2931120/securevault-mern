@@ -1,0 +1,45 @@
+# Executed verification
+
+Date: 18 December 2026 (Asia/Kolkata). Linux workstation; Node 24.24.0; MongoDB 8.0.16 via Docker with persistent named volume; final browser run used Playwright Chromium 160. Earlier debugging runs also used installed Brave 159. Production KDF settings remained 600,000 PBKDF2 iterations in browser acceptance; Argon2id remained 19,456 KiB / 2 / 1.
+
+## Final local results
+
+| Actual command/check | Result |
+|---|---|
+| npm ci | Passed, fresh lockfile reinstall; 487 packages audited |
+| npm run lint | Passed |
+| npm run typecheck | Passed, strict client/server/shared/TypeScript tests |
+| npm test | 17 passed in 4 files, including real MongoDB API tests; 6.75 seconds on final rehearsal |
+| npm run build | Passed; built React assets plus server/shared JavaScript |
+| npm run test:e2e | 5 passed, 28.1 seconds on final rehearsal; production KDF settings |
+| npm run smoke | Passed: real production Node process, local HTTPS proxy/certificate, deep SPA route, CSP, secure cookie, actual API process restart, persisted account/item, locked restore/unlock and logout |
+| npm audit | 0 known vulnerabilities at execution time |
+| Docker build | Passed; non-root runtime image securevault-mern:local |
+| Docker runtime | Readiness 200, deep SPA route 200 HTML, unknown API 404 JSON |
+| Production compose config | Validated; isolated compose app authenticated to initialized MongoDB using readWrite application credentials |
+| UI evidence checker | Passed structural evidence check; screenshots independently viewed |
+
+The final rehearsal ran npm ci → lint → typecheck → tests → build → E2E → smoke → audit in sequence. Initial failures were fixed; written tests alone are not counted as passes. Build emits harmless upstream Zod Rollup annotation warnings; no browser runtime/CSP error was observed in production smoke. npm emits install-script review notices for Argon2/esbuild; the actual native/hash and build paths executed successfully.
+
+## Observed behaviors
+
+- API tests use actual MongoDB collections, not a Map. Cleanup refuses non-test database names. Personal `securevault` is never dropped or reset.
+- Two-user attacks return 404 for read/update/delete and reveal no foreign item metadata. Caller ownership fields fail validation. Concurrent updates produce one 200 and one 409. Stale deletion also conflicts.
+- Password/note encryption round trips; wrong keys, altered tags/IVs and mismatched UUID AAD fail. Distinct derivations, nonextractable key and fresh IV assertions pass. Stored-response metadata regression is covered.
+- Browser workflows register, create both types, generate/insert/save, reveal/hide, test clipboard denial, edit, search excluding password values, filter type/favourites, cancel/accept deletion, reload/unlock and logout/login.
+- Failed save retains an unlocked draft and can retry. Conflict retains draft and offers reload/discard. An unreadable entry is isolated from healthy entries.
+- Manual/idle/reload/cross-tab lock, delayed-refresh generation protection, draft/generator cleanup, session-expiry cleanup and failed logout/retry pass. Fake time is used only for lifecycle timers, not cheaper KDF settings.
+- Unique synthetic master/password/note markers are absent from observed item request JSON, Mongo item documents and browser persistent storage. IndexedDB database list is empty; no service worker is registered. Finite observations are not a general security proof.
+- Axe WCAG2 A/AA scans pass on tested empty and populated desktop vault states. Keyboard Enter activates entry creation. Native browser confirm handles deletion focus/cancellation. Mobile DOM width and visual captures fit 360px. This is not a comprehensive manual screen-reader audit.
+- Real screenshots: screenshots/vault-desktop.png (1440x900), vault-mobile.png (360x800), login-desktop.png (1440x900). All accounts/data are synthetic.
+- Production smoke stops/restarts the actual API child process against the same MongoDB database/volume. It verifies that both account session and encrypted item survive; reloaded content remains locked until local derivation.
+- Later Mongo disconnect yields 503 readiness/API responses; reconnect recovers existing records. Startup fails on missing config/connection rather than using mocks.
+- Docker production initialization was tested in a separate compose project. Test containers/network were removed with down without -v; test volume retained. The development volume was preserved throughout.
+
+## Debugging history
+
+Browser tests caught strict envelope validation rejecting legitimate revision/timestamp response metadata; decryption now validates only the envelope fields and a stored-response regression assertion was added. Axe found secondary text below contrast requirements; colors were corrected and scans rerun. A test expected an empty generator output element after lock, but correct behavior removes it; the assertion now checks absence. The expiry timer test initially installed its fake clock after timers existed; installing before the workflow verified the real cleanup path. No production protection was weakened to satisfy tests. Dependency audit led to patched versions including Mongoose 9.13.6.
+
+## External evidence and limits
+
+GitHub publication and hosted CI status are recorded after remote execution below; until recorded, no successful CI claim is made. No remote host/domain was provided, so there is no live public application URL. Local self-signed HTTPS is test infrastructure only. Code0 activity, independent human explain-back, deadline/receipt timestamp, submission destination and submission are pending. See CODE0-ACTIVITY-LOG.md and SUBMISSION-CHECKLIST.md.

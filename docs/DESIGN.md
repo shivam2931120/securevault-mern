@@ -1,0 +1,4 @@
+# Interface contract
+A quiet, slate workspace with one blue accent. The daily job is finding and opening a credential, with Add entry as the primary action. A narrow navigation rail separates collections and the generator; a scannable list never previews passwords. Login/unlock use focused forms with explicit recovery and memory notices. Target widths: 360x800 and 1440x900. Use visible labels, native confirmation dialogs, keyboard focus, wrapped content, and status announcements.
+
+Loading: progress text, disabled submissions. Empty: add entry. No match: clear search. Errors: retain unlocked draft, offer retry/reload. Partial: unreadable entries remain individually visible. Success: announce saved/copied/deleted. Permission: login or unlock. These states require browser evidence before verification.

@@ -1,0 +1,53 @@
+{
+  "contract": "DESIGN.md: quiet slate/blue personal vault; find/open entries, primary Add entry, no password previews; labelled controls and useful states.",
+  "targetViewports": [
+    "360x800",
+    "1440x900"
+  ],
+  "accessibility": {
+    "status": "pass",
+    "evidence": "Playwright axe WCAG2 A/AA scans passed on empty and populated vault screens after contrast fixes. Entry creation is activated with keyboard Enter. Native delete confirmation is exercised with cancellation and acceptance; controls use visible labels and focus outlines."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "Desktop 1440x900 and mobile 360x800 screenshots visually inspected. Mobile DOM scrollWidth is no greater than innerWidth; navigation, filters and entries fit without horizontal overflow."
+  },
+  "contentStates": {
+    "loading": {
+      "status": "pass",
+      "evidence": "Boot progress and disabled auth/save submit buttons appear during async derivation or save. Browser workflows wait for the resulting screens."
+    },
+    "empty": {
+      "status": "pass",
+      "evidence": "E2E verifies Your vault starts here and distinct No matching entries, then clears filters."
+    },
+    "error": {
+      "status": "pass",
+      "evidence": "E2E injects 503 failed save and 409 conflict, verifies retained draft and retry controls; clipboard denial is announced honestly."
+    },
+    "partial": {
+      "status": "pass",
+      "evidence": "E2E inserts an unreadable encrypted item and verifies both unreadable and healthy titles remain visible."
+    },
+    "success": {
+      "status": "pass",
+      "evidence": "E2E creates, edits and deletes synthetic entries and sees the confirmed resulting screens; generator insertion requires an explicit action."
+    },
+    "permission": {
+      "status": "pass",
+      "evidence": "Reload and lock yield only Unlock your vault; expiry redirects to Sign in. Cross-tab lock leaves other tabs locked until local derivation."
+    }
+  },
+  "renderedEvidence": [
+    {
+      "viewport": "1440x900",
+      "artifact": "screenshots/vault-desktop.png",
+      "observation": "Populated desktop list with synthetic password and note, navigation, type filter and encrypted-storage notice."
+    },
+    {
+      "viewport": "360x800",
+      "artifact": "screenshots/vault-mobile.png",
+      "observation": "Same synthetic content reflows to mobile; top navigation and actions fit."
+    }
+  ]
+}

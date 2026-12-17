@@ -1,0 +1,74 @@
+# Understanding the implementation
+
+## Source map
+
+| File | Responsibility and reason |
+|---|---|
+| client/src/main.tsx | Mount React, browser routing, provider and styles. No persisted state. |
+| client/src/app/App.tsx | Select boot/login/locked/unlocked layouts; navigation and required routes. Sensitive pages unmount on lock. |
+| client/src/app/VaultContext.tsx | Memory-only key and decrypted cache; session restore, decrypt/load, generation-aware lock, idle deadlines and cross-tab events. |
+| client/src/features/Auth.tsx | Registration/login/local unlock forms; preserve exact password, clear fields after processing, explain recovery. |
+| client/src/features/Entries.tsx | List/search/type/favourite filters, detail/reveal/delete, validated forms and conflict recovery. |
+| client/src/features/Generator.tsx | Local generator controls and explicit copy/insert feedback. |
+| client/src/lib/crypto.ts | Protocol v1 derivation, verifier, AES-GCM envelopes and plaintext schema validation. |
+| client/src/lib/generator.ts | Crypto randomness, byte rejection sampling and complete-candidate rejection for unbiased class coverage. |
+| client/src/lib/api.ts | Relative fetch with cookie credentials, JSON/204, abort support, structured errors and protected 401 cleanup. |
+| client/src/styles.css | Slate/blue responsive layout, labels, focus and reduced-motion behavior. |
+| client/vite.config.ts | React build and local /api proxy; no browser DB configuration. |
+| packages/shared/src/index.ts | Strict Zod contracts: email, password policy, content union, canonical base64, UUID, envelopes, revisions and auth inputs. |
+| server/src/index.ts | Validate environment, connect MongoDB and indexes before listening, gracefully close server and DB. |
+| server/src/config/env.ts | Required URI/origin and runtime settings; production HTTPS requirement. |
+| server/src/app.ts | HTTP middleware/routes, validation and centralized safe errors; serves the production SPA after JSON API 404 handling. |
+| server/src/modules/models.ts | Strict Mongoose User, Session and VaultItem schemas, uniqueness/TTL/owner indexes and explicit item serialization. |
+| server/src/modules/authRoutes.ts | Auth controllers, strict parsing, rate limits and session responses. |
+| server/src/modules/vaultRoutes.ts | Owner-scoped encrypted CRUD controllers and atomic revision workflows. |
+| server/src/modules/auth.ts | Argon2id credentials, dummy verification, opaque session issuance/replacement, cookies, session ownership middleware and public user serialization. |
+| server/src/lib/errors.ts | Small HTTP error type carrying only safe public status/code/message. |
+| tests/config.test.ts | Startup configuration rejection and narrow proxy trust defaults. |
+| tests/crypto.test.ts | Real KDF/encryption, tamper/AAD/IV failure, schemas and generator properties. |
+| tests/api.test.ts | Supertest with actual isolated MongoDB: sessions, ownership, revisions, request protections and outages. |
+| tests/ui.test.tsx | RTL controls, explicit insertion, clipboard denial and 204/network failure behavior. |
+| tests/e2e/vault.spec.ts | Real browser workflows, late refresh lock, cross-tab/idle/draft cleanup, unreadable isolation and privacy observations. |
+| scripts/smoke.mjs | Built production service, temporary local HTTPS, secure cookies, actual API restart persistence and deep-route smoke. |
+| Dockerfile / compose files / Caddyfile | Reproducible local database and optional HTTPS container deployment with persistent volumes. |
+| .github/workflows/ci.yml | Fresh-install lint/types/tests/build/browser/production smoke with MongoDB. A workflow file is not evidence of a passing run. |
+
+## Registration, login and unlock
+
+Registration generates independent authSalt and vaultSalt in the browser. PBKDF2 derives an authentication credential from the first and a nonextractable AES key from the second. The server Argon2id-hashes the received credential; it cannot use that hash to decrypt the vault. Independent salts keep the two derived roles separate. The encrypted marker checks the browser key locally. Login verifies the credential on the server and establishes an opaque cookie session, then the browser separately derives/verifies its vault key. Reload restores only the server session and leaves the key absent. Unlock derives only the local key and verifies the marker before decrypting fetched ciphertext.
+
+## One entry from form to database and back
+
+1. EntryForm builds the discriminated password/note content and parses it with contentSchema. Password whitespace is preserved; designated titles/tags trim.
+2. The browser creates a UUID, serializes content, creates a fresh IV, and encrypts with AES-GCM using the UUID in AAD.
+3. api sends only envelope metadata/ciphertext. Express enforces Origin, JSON, body size, session, rate limit and schema.
+4. The authenticated user ID is added by the server; caller owner fields fail validation. Mongoose writes ciphertext and revision 1.
+5. refresh retrieves the owner's encrypted list, strips response metadata at the encryption boundary, authenticates/decrypts each envelope and validates plaintext. Corrupt entries become individual unreadable records.
+6. React displays the decrypted title and safe fields. Searches remain local and intentionally exclude password values.
+
+The server can authorize opaque ciphertext because ownership is independent metadata established by the session. Encryption never replaces authorization. Updates match UUID + authenticated user + expected revision atomically and increment revision. Concurrent stale saves receive 409; a different user's UUID receives 404. The UI preserves an unlocked draft on failure and offers explicit reload/discard.
+
+## Lifecycle and important tradeoffs
+
+The HttpOnly cookie reduces JavaScript token exposure. Exact Origin and JSON checks address mutation requests, alongside SameSite. A SHA-256 digest is sufficient for a random token; human-password-derived credentials need Argon2id. TTL cleanup alone cannot enforce expiry, so session queries also check expiresAt.
+
+A fresh IV is necessary for AES-GCM safety. AAD binds ciphertext to its UUID so swapping encrypted values between entries fails authentication. The verifier uses a distinct AAD domain. Password loss has no recovery route.
+
+Lock increments generation, drops the key/cache and unmounts sensitive screens. A refresh/decryption started under generation N may only publish if generation still equals N. Local UI promises finish against unmounted state without repopulating the provider. Idle checks use wall-clock elapsed time on timers, focus, visibility, and input, rather than counting timer ticks. Cross-tab messages contain only lock/logout names and never transfer keys. JavaScript memory cannot be guaranteed physically erased.
+
+## Running and interpreting tests
+
+Start MongoDB, then run npm run lint, npm run typecheck, npm test, npm run build, npm run test:e2e, npm run smoke. Install Chromium first. See TEST-REPORT for actual outcomes. API tests refuse non-test database names and operate on actual Mongoose collections. A 404 ownership assertion also verifies that the owner can still retrieve its unmodified record. Concurrent update tests require exactly one success and one conflict. Browser tests inspect API payloads/database records and browser storage using synthetic markers; observations do not prove every security property.
+
+## Explain back before submission
+
+- **Why two salts?** Authentication and encryption are independent derivations; the transmitted login secret is never used as the AES key.
+- **What does the server know?** Email, salts, credential hash, session/owner metadata, UUIDs, sizes, ciphertext, IVs, revisions, timestamps; not intended plaintext or master passwords.
+- **Why ownership if encrypted?** Attackers could otherwise read, replace or delete other users' encrypted data.
+- **What breaks on UUID swapping?** The AES-GCM AAD authentication, because the UUID is bound into the tag.
+- **How do revisions prevent overwrite?** Only a matching current revision may update/delete atomically.
+- **Can a reload unlock?** No. Cookies restore server identity, while the key exists only in memory and is lost on reload.
+- **Why doesn't late refresh restore secrets?** The generation captured before the request no longer matches after lock.
+- **Why no clipboard auto-clear promise?** Permissions and subsequent user copying make reliable clearing unsafe to guarantee.
+- **What did Code0 contribute?** Pending actual activity; do not attribute independent Codex implementation to Code0.
+- **What remains insecure?** Compromised JavaScript/browser, weak-password offline guessing, credential/session replay, enumeration and single-process rate limits; see SECURITY.
