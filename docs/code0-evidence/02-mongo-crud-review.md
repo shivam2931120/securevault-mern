@@ -28,7 +28,7 @@ Accepted: reuse the existing shared envelope/revision rules in VaultItem field v
 
 Retained: memory-only retry state and exact comparison. Persisting drafts/retry plaintext would conflict with the documented lock/reload cleanup boundary. No idempotent-POST or database-wide enforcement claim was added. Mongoose validation can be bypassed by raw collection access or updates without validators; future internal writers must follow the application boundary. Schema validation does not decrypt ciphertext.
 
-Commands/results are recorded in TEST-REPORT.md. These are Codex follow-up checks and are not attributed to CodeZero or Shivam.
+Follow-up source commit: `914fa5d`. Commands/results are recorded in TEST-REPORT.md. These are Codex follow-up checks and are not attributed to CodeZero or Shivam.
 
 ## Pending personal verification
 
