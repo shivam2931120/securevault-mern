@@ -33,6 +33,14 @@ Accepted fixes:
 
 Source commit: `31ef6a5`. Actual command results are recorded in TEST-REPORT.md. Those checks were executed by Codex independently of Code0; they are not attributed to Shivam or to the CodeZero review.
 
-## Remaining personal verification
+## User-executed independent verification
 
-Shivam must inspect the cited flows, review the follow-up diff and test results, and record his own explanation/verification before claiming the independently verified assessment activity is complete. One actual CodeZero review is evidenced; the required total is three to five activities.
+Shivam subsequently supplied three screenshots of his VS Code terminal showing:
+
+- `cd /home/shivam/securevault-mern` and the Node 24 PATH setup.
+- `npm test`: 5 files / 19 tests passed, 9.44 seconds.
+- `npm run test:e2e`: all 11 scenarios passed, 44.1 seconds, returned to the shell prompt.
+
+The same terminal output contained `ERR_ERL_CREATED_IN_REQUEST_HANDLER` diagnostic stacks during the Vercel integration test. Passing assertions did not mean warning-free execution. The function had cached Express after first-request initialization; the follow-up constructs Express and its limiters once at function instance initialization, preserving shared Mongo counters and normal validation. The function regression now rejects unexpected console errors and tests an independently created unconfigured instance’s 503/liveness behavior.
+
+This completes the evidenced review plus independently reproduced tests for activity 1. Personal explain-back and two further actual CodeZero activities remain pending. The screenshots remain in the conversation; this document records their visible results without inventing additional execution logs.

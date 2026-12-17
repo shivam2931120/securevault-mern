@@ -1,12 +1,12 @@
 # Code0 activity log
 
-Status: One actual CodeZero review performed and supplied by Shivam. Personal independent verification and two to four further activities remain Pending. Codex follow-up work and checks are identified separately.
+Status: One actual CodeZero activity completed with Shivam’s test verification supplied. Two to four further activities remain Pending. Codex follow-up work and checks are identified separately.
 
 Setup: VS Code 1.151.0 / frigga.code0 2.3.4 installed. User screenshot confirms CodeZero opened with this repository and Codex selected. Ubuntu sandbox helper is now root-owned mode 4755; the prior launch blocker is resolved. Repository indexing state is not established by the supplied response.
 
 ## Activity 1 — Architecture and requirements review
 
-Status: Performed; Shivam's independent verification Pending
+Status: Completed — actual review and user-executed test verification evidenced
 
 Date/time: User supplied response 18 December 2026 (Asia/Kolkata); exact Code0 execution time unavailable.
 
@@ -20,9 +20,9 @@ Accepted/changed/rejected: Codex source inspection confirmed the first four find
 
 Files: VaultContext.tsx, Auth.tsx, EntryForm.tsx, Entries.tsx, api.ts, server auth.ts, API/browser tests; see the follow-up source commit and command results in TEST-REPORT.md.
 
-Independent verification: Follow-up source review and executed checks by Codex, outside CodeZero, are documented in TEST-REPORT. Shivam must review the flows/diff and record his own independent check and outcome. No claim is made that he personally ran these checks yet.
+Independent verification: Shivam supplied screenshots of his VS Code terminal running npm test (19 passed in 5 files, 9.44 seconds) and npm run test:e2e (all 11 passed, 44.1 seconds). Screenshots show the exact project directory and Node 24 PATH setup. His run also exposed ERR_ERL_CREATED_IN_REQUEST_HANDLER warnings despite passing tests; Codex followed up separately to move function/limiter construction to instance initialization. Codex’s own checks remain separately recorded in TEST-REPORT.
 
-Outcome: Useful actual review; confirmed defects addressed in the follow-up. Personal explain-back/verification remains Pending.
+Outcome: Review identified four confirmed gaps, scoped fixes were independently checked, and Shivam reproduced passing automated/browser suites. The warning observed during his verification prompted a further initialization fix. Personal explain-back remains a separate assessment gate.
 
 Evidence: docs/code0-evidence/01-architecture-review.md; user-supplied screenshot and response in this conversation. The original screenshot was not committed to avoid publishing unrelated desktop/account context.
 

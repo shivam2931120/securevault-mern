@@ -3,17 +3,18 @@ import express from "express";
 import request from "supertest";
 import mongoose from "mongoose";
 import { randomBytes } from "node:crypto";
-import handler from "../api/index.js";
+import { createHandler } from "../api/index.js";
 import { connectDatabase } from "../server/src/lib/database.js";
 import { User } from "../server/src/modules/models.js";
 const uri = `mongodb://127.0.0.1:27017/securevault_function_${process.pid}_${Date.now()}_test`;
 const origin = "https://vault.example.com";
 const app = express();
-app.use(handler);
+
 beforeAll(async () => {
   vi.stubEnv("MONGODB_URI", uri);
   vi.stubEnv("APP_ORIGIN", origin);
   vi.stubEnv("TRUST_PROXY_HOPS", "0");
+  app.use(createHandler());
   await Promise.all(Array.from({ length: 10 }, () => connectDatabase(uri)));
 });
 afterAll(async () => {
@@ -21,6 +22,7 @@ afterAll(async () => {
   await mongoose.disconnect();
 });
 it("serves the production API through a listener-free warm function", async () => {
+  const logged = vi.spyOn(console, "error");
   expect((await request(app).get("/api/health")).status).toBe(200);
   expect((await request(app).get("/api/ready")).status).toBe(200);
   const data = {
@@ -52,7 +54,11 @@ it("serves the production API through a listener-free warm function", async () =
     (await request(app).post("/api/auth/params").send({ email: data.email }))
       .status,
   ).toBe(403);
+  expect(logged).not.toHaveBeenCalled();
+  logged.mockRestore();
   vi.stubEnv("MONGODB_URI", undefined);
-  expect((await request(app).get("/api/ready")).status).toBe(503);
-  expect((await request(app).get("/api/health")).status).toBe(200);
+  const unconfigured = express();
+  unconfigured.use(createHandler());
+  expect((await request(unconfigured).get("/api/ready")).status).toBe(503);
+  expect((await request(unconfigured).get("/api/health")).status).toBe(200);
 });

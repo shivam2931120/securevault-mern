@@ -110,3 +110,11 @@ The first expanded browser run reached the real 10/hour/IP registration limit be
 Follow-up source commit: `31ef6a5`. Vercel release `dpl_B7VmwZSBByRv5Qn6hfRbsJ7SnqSV` is Ready at https://securevault-mern.vercel.app. A fresh synthetic account verified live rejection of a stale X-Vault-User write (401 SESSION_CHANGED), normal modal save, Cancel/Escape, unchanged /vault URL, saved row and API health/readiness 200. Cleanup removed only that exact test account and its owned records.
 
 [GitHub Actions run 50150942158](https://github.com/shivam2931120/securevault-mern/actions/runs/50150942158) passed on source commit `31ef6a5`: installation, lint/typecheck, 19 tests, build, all 11 browser scenarios and production restart smoke.
+
+## User verification and Vercel initialization warning
+
+Shivam supplied VS Code terminal screenshots of his independent run: npm test passed 19 tests in 5 files (9.44 seconds); npm run test:e2e passed all 11 scenarios (44.1 seconds). Both are user-executed evidence for Code0 activity 1, distinct from Codex’s earlier runs. The screenshots also exposed ERR_ERL_CREATED_IN_REQUEST_HANDLER diagnostics while the function test passed.
+
+Root cause: the warm function cached Express but constructed it during its first request. The function now creates Express/limiters once at instance initialization through createHandler; MongoDB connection reuse and shared counters remain. Invalid configuration is captured at initialization, leaving health available and readiness returning sanitized 503. Function tests construct configured/unconfigured instances before request processing, and assert no unexpected console errors. This follows the library’s [initialization guidance](https://express-rate-limit.mintlify.app/reference/error-codes#err-erl-created-in-request-handler), without disabling validation or rate limiting.
+
+After the fix, lint/typecheck, all 19 tests and production build passed; no rate-limiter diagnostic was emitted. Existing upstream Zod build annotations remain unrelated harmless build warnings. User-generated screenshot changes from his own browser run were preserved.

@@ -41,7 +41,7 @@ The original files in /home/shivam/SecureVault and root numbered copies remain h
 
 ## Remaining assessment gates
 
-1. Complete 3–5 actual Code0 activities with assistance received, independent checks, outcomes and evidence. Installation alone is insufficient. User subsequently supplied one actual architecture review on 18 December; personal verification and further activities remain pending. See CODE0-ACTIVITY-LOG.
+1. Complete 3–5 actual Code0 activities with assistance received, independent checks, outcomes and evidence. Installation alone is insufficient. User subsequently supplied one actual architecture review on 18 December; user test verification is now supplied; further activities remain pending. See CODE0-ACTIVITY-LOG.
 2. Review source and answer explain-back questions personally.
 3. Confirm the original assessment's actual receipt time and submission destination; submit within its deadline and retain acknowledgement. No email/form has been sent.
 
