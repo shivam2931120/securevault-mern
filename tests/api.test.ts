@@ -7,9 +7,10 @@ import { User, Session, VaultItem } from "../server/src/modules/models.js";
 import { hashToken } from "../server/src/modules/auth.js";
 import type { Config } from "../server/src/config/env.js";
 const uri =
-  process.env.TEST_MONGODB_URI ?? "mongodb://127.0.0.1:27017/securevault_test";
+  process.env.TEST_MONGODB_URI ??
+  `mongodb://127.0.0.1:27017/securevault_${process.pid}_${randomBytes(4).toString("hex")}_test`;
 const database = new URL(uri).pathname.slice(1);
-if (!/^securevault_[a-z_]*test$/.test(database))
+if (!/^securevault_[a-z0-9_]*_test$/.test(database))
   throw new Error("Refusing cleanup of a non-test database");
 const config: Config = {
   NODE_ENV: "test",

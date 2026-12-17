@@ -57,6 +57,7 @@ const proxy = https.createServer(
     req.pipe(upstream);
   },
 );
+const smokeUri = `mongodb://127.0.0.1:27017/securevault_smoke_${process.pid}_${Date.now()}_test`;
 let server, browser;
 async function start() {
   server = spawn(process.execPath, ["dist/server/src/index.js"], {
@@ -64,7 +65,7 @@ async function start() {
       ...process.env,
       NODE_ENV: "production",
       PORT: "4010",
-      MONGODB_URI: "mongodb://127.0.0.1:27017/securevault_smoke_test",
+      MONGODB_URI: smokeUri,
       APP_ORIGIN: "https://localhost:4443",
     },
     stdio: ["ignore", "pipe", "pipe"],

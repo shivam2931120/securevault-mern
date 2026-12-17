@@ -169,7 +169,7 @@ test("T-10/12/13 full workflow, ciphertext inspection, storage, screenshots", as
   expect(payloads.join("")).not.toContain(master);
   expect(payloads.join("")).not.toContain("Project field notes");
   const db = await mongoose
-    .createConnection("mongodb://127.0.0.1:27017/securevault_e2e_test")
+    .createConnection(process.env.E2E_MONGODB_URI!)
     .asPromise();
   const records = await db.collection("vaultitems").find().toArray();
   expect(records.length).toBeGreaterThan(0);
