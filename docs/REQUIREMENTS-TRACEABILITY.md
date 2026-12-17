@@ -30,7 +30,7 @@ Statuses apply to evidenced behavior, not assessment submission. Final test comm
 | Actual successful CI | Verified | GitHub Actions run 50133637447 on 3e6f619 passed install, lint, types, 17 tests, build, 5 E2E scenarios and production smoke |
 | 3–5 actual Code0 activities | Blocked | No activity records provided; run checkpoints in VS Code and save evidence |
 | Independent understanding | Blocked | Walkthrough/reference answers prepared; Shivam must review and explain |
-| Live deployment | Blocked | Vercel UI/API deployed at https://securevault-mern.vercel.app; Atlas URI missing, readiness 503; live CRUD awaits configuration |
+| Live deployment | Verified | https://securevault-mern.vercel.app — Atlas readiness 200, real browser password/note CRUD, reload/unlock, login/logout and encrypted Atlas record inspection passed |
 | Submission before receipt +72 hours | Blocked | Receipt timestamp and submission destination not supplied; no email sent |
 
 ## Test coverage map

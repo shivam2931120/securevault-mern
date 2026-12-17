@@ -8,6 +8,7 @@ Subject: Software Developer Intern Assessment — Shivam — SecureVault MERN
 Dear Frigga Cloud Team,
 
 Public GitHub repository: https://github.com/shivam2931120/securevault-mern
+Live application: https://securevault-mern.vercel.app
 
 SecureVault is a browser-encrypted password and secure-notes application
 built with MongoDB, Express.js, React.js and Node.js. The README includes
@@ -26,4 +27,4 @@ Thank you for the opportunity.
 Shivam
 ```
 
-Vercel URL: https://securevault-mern.vercel.app — UI/API deployment exists, but Atlas is not yet configured. Do not present it as a functional live demo until readiness and live workflows pass. The README's real screenshots and local instructions are available. Verify the public URL without signing in and finish SUBMISSION-CHECKLIST before sending.
+Vercel URL: https://securevault-mern.vercel.app — Atlas is connected; readiness, live CRUD/unlock/auth workflows and ciphertext storage inspection passed. Actual Code0 evidence and the other human submission gates still require completion. The README's real screenshots and local instructions are available. Verify the public URL without signing in and finish SUBMISSION-CHECKLIST before sending.

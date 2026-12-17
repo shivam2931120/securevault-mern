@@ -2,7 +2,7 @@
 
 Production URL: https://securevault-mern.vercel.app
 
-The terminal UI and Node API are deployed. API liveness is 200; database readiness remains 503 until an Atlas connection string is supplied. This is a partially configured deployment, not a verified live vault. The earlier `securevault` Vercel project is unchanged.
+The terminal UI and Node API are deployed and connected to Atlas. API liveness and readiness return 200. A live browser workflow verified registration/login, generated passwords, both entry types, note editing, reload-to-locked/unlock, deletion, and logout revocation. Actual Atlas item records and captured item request payloads contained ciphertext without the synthetic plaintext. Verification accounts were removed afterward. The earlier `securevault` Vercel project is unchanged.
 
 ## Finish Atlas setup
 
@@ -29,7 +29,7 @@ export PATH="/home/shivam/.local/node24/bin:$PATH"
 npm run deploy:vercel
 ```
 
-The helper checks Atlas connectivity, passes MONGODB_URI to Vercel's encrypted production environment through stdin, sets the exact production APP_ORIGIN and TRUST_PROXY_HOPS=1, deploys the source, and checks `/api/ready`. The secret is never placed in command arguments or printed by the helper. If Atlas is not reachable, it stops before changing Vercel environment values. A missing file currently produces a clear, verified setup error.
+The helper checks Atlas connectivity, passes MONGODB_URI to Vercel's encrypted production environment through stdin, sets the exact production APP_ORIGIN and TRUST_PROXY_HOPS=1, deploys the source, and checks `/api/ready`. The secret is never placed in command arguments or printed by the helper. If Atlas is not reachable, it stops before changing Vercel environment values. A missing file produces a clear, verified setup error. The existing production secret has now been configured; use this helper for future credential updates.
 
 Alternatively, open **Vercel → securevault-mern → Settings → Environment Variables**, add `MONGODB_URI` as a sensitive Production value, and redeploy. APP_ORIGIN and TRUST_PROXY_HOPS have already been configured. SESSION_TTL_HOURS defaults to 8; NODE_ENV is production in the function. Never use `localhost` as the production Mongo URI. Preview deployments should use a separate database and their own exact APP_ORIGIN; do not share live vault data with previews.
 

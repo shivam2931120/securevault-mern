@@ -4,7 +4,7 @@ A focused password and secure-notes vault built with MongoDB, Express, React and
 
 [Public repository](https://github.com/shivam2931120/securevault-mern)
 
-**Assessment status:** implementation and local evidence are available; actual Code0 activities and submission remain **Pending**. [Vercel deployment](https://securevault-mern.vercel.app) is online, with Atlas database configuration still Pending. See [submission checklist](docs/SUBMISSION-CHECKLIST.md).
+**Assessment status:** implementation and local evidence are available; actual Code0 activities and submission remain **Pending**. [Vercel deployment](https://securevault-mern.vercel.app) is online and connected to MongoDB Atlas. Live registration, password/note CRUD, reload/unlock and logout/login have been verified. See [submission checklist](docs/SUBMISSION-CHECKLIST.md).
 
 ## Features
 
@@ -26,7 +26,7 @@ React view ← validate/decrypt locally ← owner-filtered encrypted response �
 
 ## Vercel deployment
 
-The [deployed interface](https://securevault-mern.vercel.app) and API health endpoint are online. Database-dependent actions remain unavailable until Atlas is configured. Follow the [Vercel + Atlas guide](docs/VERCEL-ATLAS.md), put your Atlas URI in the ignored `.env.production.local`, then run `npm run deploy:vercel`. This helper checks connectivity, adds the sensitive production variable through stdin, redeploys, and checks readiness. GitHub automatic deployments still need Vercel repository access.
+The [live application](https://securevault-mern.vercel.app) and API are connected to Atlas; readiness and real browser workflows have passed. Follow the [Vercel + Atlas guide](docs/VERCEL-ATLAS.md), put your Atlas URI in the ignored `.env.production.local`, then run `npm run deploy:vercel`. This helper checks connectivity, adds the sensitive production variable through stdin, redeploys, and checks readiness. GitHub automatic deployments still need Vercel repository access.
 
 ## Installation and setup
 

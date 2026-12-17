@@ -71,3 +71,14 @@ Vercel GitHub linking was rejected with a repository write/admin permission mess
 
 
 Hosted follow-up: [GitHub Actions run 50138417423](https://github.com/shivam2931120/securevault-mern/actions/runs/50138417423) passed on source commit `e179c3c`: npm ci, lint, typecheck, 19 tests, build, 5 E2E scenarios, and HTTPS production smoke. Vercel deployment `dpl_JAcigUxP5URFuQUFRSchEhEq5zxd` is Ready at https://securevault-mern.vercel.app and uses Node.js 24.x, confirmed through deployment metadata. Atlas connection/real live CRUD remain pending; readiness 503 is intentional and verified.
+
+
+## Atlas activation — live verification, 18 December 2026
+
+After the user completed network access setup, Atlas connectivity passed. The helper stored MONGODB_URI as a sensitive Vercel production variable and deployed release `dpl_C7RuzNvG66crk57MJW1pZ2uxWwjT` to https://securevault-mern.vercel.app. API readiness now returns 200 with database connected.
+
+A real HTTPS browser workflow passed registration, generator/explicit insertion, password/note creation, password reveal/masking, note edit with revision increment, reload-to-locked/local unlock with persisted content, confirmed deletion, logout revocation and subsequent login. The __Host session cookie was Secure/HttpOnly/SameSite=Strict, and its token matched only a SHA-256 hash in Atlas. Actual Atlas vault documents and captured item request payloads did not contain the synthetic master password, entry password, titles or note text. The test deleted its entries through the API; its synthetic user/session records were then removed with exact owner queries. No personal accounts or data were removed.
+
+An initial live automation attempt stopped on an exact wrapped-label lookup for a prefilled note textarea, before sending PATCH. It was rerun using the textbox accessible role and completed. The interrupted run’s single synthetic account and its records were also cleaned up. No application protection was bypassed.
+
+Both private credential files are mode 600 and excluded from Git, Vercel uploads and Docker build contexts. Credential values were not logged. Automatic Vercel GitHub linking and actual Code0 activity remain separate pending human gates; the live application deployment is verified.

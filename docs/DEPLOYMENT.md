@@ -1,6 +1,6 @@
 # Deployment runbook
 
-Vercel deployment: https://securevault-mern.vercel.app — terminal UI and API liveness are online; Atlas configuration is pending and readiness returns 503. Follow [Vercel + Atlas](VERCEL-ATLAS.md) to finish the connection. The Docker/manual hosting paths below remain alternatives. No paid database resource has been provisioned.
+Vercel deployment: https://securevault-mern.vercel.app — terminal UI and API are online with Atlas connected and readiness returning 200. Live browser CRUD and encrypted Atlas storage have been verified. Follow [Vercel + Atlas](VERCEL-ATLAS.md) for setup and credential updates. The Docker/manual hosting paths below remain alternatives. No paid database resource has been provisioned.
 
 ## Local development
 
