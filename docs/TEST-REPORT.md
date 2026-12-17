@@ -82,3 +82,7 @@ A real HTTPS browser workflow passed registration, generator/explicit insertion,
 An initial live automation attempt stopped on an exact wrapped-label lookup for a prefilled note textarea, before sending PATCH. It was rerun using the textbox accessible role and completed. The interrupted run’s single synthetic account and its records were also cleaned up. No application protection was bypassed.
 
 Both private credential files are mode 600 and excluded from Git, Vercel uploads and Docker build contexts. Credential values were not logged. Automatic Vercel GitHub linking and actual Code0 activity remain separate pending human gates; the live application deployment is verified.
+
+## Add-entry modal update
+
+Lint/typecheck, 19 unit/component/API tests, all 6 browser scenarios, production build and HTTPS restart smoke pass. Entry creation remains on `/vault`, closes after successful save, and retains failed drafts. Cancel/Escape discard without POST, restore opener focus and preserve list search. The modal passes axe WCAG2 A/AA and inspected 1440x900 / 360x800 screenshots; Save/Cancel stay visible while the body scrolls. Cross-tab/idle locking clears modal drafts. Legacy `/vault/new` redirects to `/vault`.

@@ -127,12 +127,18 @@ try {
         c.sameSite === "Strict",
     ),
   );
-  await page.getByRole("link", { name: "Add entry", exact: true }).click();
+  await page.getByRole("button", { name: "Add entry", exact: true }).click();
   await page.getByLabel("Title", { exact: true }).fill("Restart persistence");
   await page
     .getByLabel("Password", { exact: true })
     .fill("synthetic-only-password");
   await page.getByRole("button", { name: "Save entry", exact: true }).click();
+  await page.getByRole("dialog").waitFor({ state: "hidden" });
+  assert(new URL(page.url()).pathname === "/vault");
+  await page
+    .locator(".entry-row")
+    .filter({ hasText: "Restart persistence" })
+    .click();
   await page.getByRole("heading", { name: "Restart persistence" }).waitFor();
   const route = page.url();
   await stop();

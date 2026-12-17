@@ -9,7 +9,8 @@ import {
 } from "react-router-dom";
 import { useVault } from "./VaultContext.js";
 import { Auth } from "../features/Auth.js";
-import { EntryList, EntryDetail, EntryForm } from "../features/Entries.js";
+import { EntryForm } from "../features/EntryForm.js";
+import { EntryList, EntryDetail } from "../features/Entries.js";
 import { Generator } from "../features/Generator.js";
 export function App() {
   const vault = useVault();
@@ -84,7 +85,10 @@ export function App() {
         <main id="main" tabIndex={-1}>
           <Routes>
             <Route path="/vault" element={<EntryList />} />
-            <Route path="/vault/new" element={<EntryForm key="new" />} />
+            <Route
+              path="/vault/new"
+              element={<Navigate to="/vault" replace />}
+            />
             <Route
               path="/vault/:id"
               element={<EntryDetail key={location.pathname} />}

@@ -1,16 +1,16 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import {
-  contentSchema,
-  type Content,
-  type StoredItem,
-} from "../../../packages/shared/src/index.js";
 import { useVault, type Entry } from "../app/VaultContext.js";
 import { api } from "../lib/api.js";
-import { encryptEntry } from "../lib/crypto.js";
-import { Generator, copyText } from "./Generator.js";
+import { copyText } from "./Generator.js";
+import { NewEntryDialog } from "./NewEntryDialog.js";
 export function EntryList() {
   const vault = useVault();
+  const [creating, setCreating] = useState(false);
+  const openCreate = () => {
+    setError("");
+    setCreating(true);
+  };
   const [query, setQuery] = useState("");
   const [type, setType] = useState("all");
   const [favourites, setFavourites] = useState(false);
@@ -41,9 +41,9 @@ export function EntryList() {
             All entries<span className="count">{vault.entries.length}</span>
           </h1>
         </div>
-        <Link className="button primary" to="/vault/new" aria-label="Add entry">
+        <button className="primary" onClick={openCreate} aria-label="Add entry">
           <span aria-hidden="true">+</span> Add entry
-        </Link>
+        </button>
       </div>
       <div className="toolbar">
         <label className="search">
@@ -130,9 +130,9 @@ export function EntryList() {
                 Clear filters
               </button>
             ) : (
-              <Link className="button primary" to="/vault/new">
+              <button className="primary" onClick={openCreate}>
                 Add your first entry
-              </Link>
+              </button>
             )}
           </div>
         )}
@@ -152,6 +152,15 @@ export function EntryList() {
         </button>
       </div>
       <p role="status">{error}</p>
+      {creating && (
+        <NewEntryDialog
+          onCancel={() => setCreating(false)}
+          onSaved={() => {
+            setCreating(false);
+            setError("Entry saved.");
+          }}
+        />
+      )}
     </>
   );
 }
@@ -295,225 +304,6 @@ export function EntryDetail() {
           </button>
         )}
       </section>
-    </>
-  );
-}
-export function EntryForm() {
-  const { id } = useParams();
-  const vault = useVault();
-  const navigate = useNavigate();
-  const existing = vault.entries.find((e) => e.id === id);
-  const [draft, setDraft] = useState<Content>(
-    existing?.content ?? {
-      type: "password",
-      title: "",
-      username: "",
-      password: "",
-      url: "",
-      tags: [],
-      favourite: false,
-    },
-  );
-  const [tags, setTags] = useState(existing?.content?.tags.join(", ") ?? "");
-  const [revision] = useState(existing?.revision);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [showGenerator, setShowGenerator] = useState(false);
-  if (id && !existing?.content)
-    return (
-      <p role="alert">
-        This entry is unavailable or unreadable.{" "}
-        <Link to="/vault">Return to vault</Link>
-      </p>
-    );
-  const change = (values: Partial<Content>) =>
-    setDraft((d) => ({ ...d, ...values }) as Content);
-  async function save(e: FormEvent) {
-    e.preventDefault();
-    setError("");
-    setBusy(true);
-    const expected = vault.generation.current;
-    const key = vault.key.current;
-    if (!key) return;
-    try {
-      const content = contentSchema.parse({
-        ...draft,
-        tags: tags
-          .split(",")
-          .map((v) => v.trim())
-          .filter(Boolean),
-      });
-      const itemId = id ?? crypto.randomUUID();
-      const envelope = await encryptEntry(key, itemId, content);
-      if (expected !== vault.generation.current) return;
-      if (id) {
-        const { id: ignored, ...body } = envelope;
-        void ignored;
-        await api<{ item: StoredItem }>(`/vault/items/${id}`, {
-          method: "PATCH",
-          body: { ...body, revision },
-        });
-      } else await api("/vault/items", { method: "POST", body: envelope });
-      await vault.refresh();
-      if (expected === vault.generation.current) navigate(`/vault/${itemId}`);
-    } catch (e) {
-      if (expected === vault.generation.current) {
-        setError(
-          e instanceof Error && e.name === "ZodError"
-            ? "Check field limits: title required, password or note required, valid http/https URL, at most 10 tags of 24 characters."
-            : (e as Error).message,
-        );
-        setBusy(false);
-      }
-    }
-  }
-  return (
-    <>
-      <Link className="back-link" to={id ? `/vault/${id}` : "/vault"}>
-        ← Cancel and return
-      </Link>
-      <div className="page-heading">
-        <div>
-          <span className="eyebrow">ENCRYPTED BEFORE SAVING</span>
-          <h1>{id ? "Edit entry" : "Add an entry"}</h1>
-        </div>
-      </div>
-      <form className="content-panel entry-form" onSubmit={(e) => void save(e)}>
-        <label>
-          Entry type
-          <select
-            value={draft.type}
-            disabled={!!id}
-            onChange={(e) => {
-              const common = {
-                title: draft.title,
-                tags: draft.tags,
-                favourite: draft.favourite,
-              };
-              setDraft(
-                e.target.value === "note"
-                  ? { ...common, type: "note", notes: "" }
-                  : {
-                      ...common,
-                      type: "password",
-                      username: "",
-                      password: "",
-                      url: "",
-                    },
-              );
-              setShowGenerator(false);
-            }}
-          >
-            <option value="password">Password</option>
-            <option value="note">Secure note</option>
-          </select>
-        </label>
-        <label>
-          Title
-          <input
-            value={draft.title}
-            maxLength={100}
-            required
-            onChange={(e) => change({ title: e.target.value })}
-          />
-        </label>
-        {draft.type === "password" ? (
-          <>
-            <label>
-              Username
-              <input
-                autoComplete="off"
-                maxLength={254}
-                value={draft.username}
-                onChange={(e) => change({ username: e.target.value })}
-              />
-            </label>
-            <label>
-              Password
-              <input
-                type="password"
-                autoComplete="new-password"
-                maxLength={512}
-                required
-                value={draft.password}
-                onChange={(e) => change({ password: e.target.value })}
-              />
-            </label>
-            <button type="button" onClick={() => setShowGenerator((v) => !v)}>
-              {showGenerator ? "Close generator" : "Generate a password"}
-            </button>
-            <label>
-              Website URL
-              <input
-                type="url"
-                maxLength={2048}
-                placeholder="https://example.com"
-                value={draft.url}
-                onChange={(e) => change({ url: e.target.value })}
-              />
-            </label>
-          </>
-        ) : (
-          <label>
-            Note
-            <textarea
-              rows={10}
-              maxLength={10000}
-              required
-              value={draft.notes}
-              onChange={(e) => change({ notes: e.target.value })}
-            />
-          </label>
-        )}
-        <label>
-          Tags <span className="muted">(comma separated, up to 10)</span>
-          <input value={tags} onChange={(e) => setTags(e.target.value)} />
-        </label>
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={draft.favourite}
-            onChange={(e) => change({ favourite: e.target.checked })}
-          />
-          Add to favourites
-        </label>
-        {error && (
-          <div role="alert" className="error">
-            {error}
-            {id && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (
-                    !window.confirm(
-                      "Discard your draft and reload the latest entry?",
-                    )
-                  )
-                    return;
-                  void vault
-                    .refresh()
-                    .then(() => navigate(`/vault/${id}`))
-                    .catch((e) => setError(e.message));
-                }}
-              >
-                Reload latest and discard draft
-              </button>
-            )}
-          </div>
-        )}
-        <div className="actions">
-          <button className="primary" disabled={busy}>
-            {busy ? "Encrypting and saving…" : "Save entry"}
-          </button>
-          <Link className="button" to={id ? `/vault/${id}` : "/vault"}>
-            Cancel
-          </Link>
-        </div>
-        <p className="fine-print">Locking discards unsaved changes.</p>
-      </form>
-      {showGenerator && draft.type === "password" && (
-        <Generator onInsert={(password) => change({ password })} />
-      )}
     </>
   );
 }

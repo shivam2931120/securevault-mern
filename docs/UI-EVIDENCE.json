@@ -6,7 +6,7 @@
   ],
   "accessibility": {
     "status": "pass",
-    "evidence": "Terminal update: axe WCAG2 A/AA scans passed on empty/populated desktop vault and desktop/mobile login. Keyboard entry creation and login Tab order checked. High-contrast text, explicit labels, visible focus, native deletion confirmation and reduced-motion CSS retained."
+    "evidence": "Terminal update: axe WCAG2 A/AA scans passed on empty/populated desktop vault and desktop/mobile login. Keyboard entry creation and login Tab order checked. High-contrast text, explicit labels, visible focus, native deletion confirmation and reduced-motion CSS retained. Add-entry modal passes axe WCAG2 A/AA, initial title focus, native modal background isolation, Escape dismissal and opener focus restoration."
   },
   "responsive": {
     "status": "pass",
@@ -53,6 +53,16 @@
       "viewport": "360x800",
       "artifact": "screenshots/login-mobile.png",
       "observation": "Compact terminal authentication pane, labelled inputs, inverted primary action, minimal copy and no horizontal overflow."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "screenshots/add-entry-desktop.png",
+      "observation": "Centered terminal dialog over existing vault; independently scrolling form and persistent Save/Cancel footer."
+    },
+    {
+      "viewport": "360x800",
+      "artifact": "screenshots/add-entry-mobile.png",
+      "observation": "Dialog fits narrow viewport with visible actions and no horizontal overflow."
     }
   ]
 }

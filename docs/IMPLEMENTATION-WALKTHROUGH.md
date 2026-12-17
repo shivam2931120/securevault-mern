@@ -77,3 +77,5 @@ Start MongoDB, then run npm run lint, npm run typecheck, npm test, npm run build
 - **Why no clipboard auto-clear promise?** Permissions and subsequent user copying make reliable clearing unsafe to guarantee.
 - **What did Code0 contribute?** Pending actual activity; do not attribute independent Codex implementation to Code0.
 - **What remains insecure?** Compromised JavaScript/browser, weak-password offline guessing, credential/session replay, enumeration and standalone single-process rate limits (Vercel uses shared counters); see SECURITY.
+
+Entry creation uses `NewEntryDialog.tsx` and the shared `EntryForm.tsx`; `Entries.tsx` keeps list filters mounted beneath the dialog. Native showModal provides background isolation, with initial title focus and opener restoration. The legacy `/vault/new` URL redirects to the list; editing retains its existing route.

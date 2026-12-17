@@ -19,7 +19,7 @@ async function register(page: Page) {
   ).toBeVisible();
 }
 async function createPassword(page: Page) {
-  await page.getByRole("link", { name: "Add entry", exact: true }).focus();
+  await page.getByRole("button", { name: "Add entry", exact: true }).focus();
   await page.keyboard.press("Enter");
   await page.getByLabel("Title", { exact: true }).fill(title);
   await page.getByLabel("Username", { exact: true }).fill("alex@example.com");
@@ -39,6 +39,9 @@ async function createPassword(page: Page) {
   await page.getByLabel("Tags").fill("Work, Product");
   await page.getByLabel("Add to favourites").check();
   await page.getByRole("button", { name: "Save entry", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page).toHaveURL(/\/vault$/);
+  await page.locator(".entry-row").filter({ hasText: title }).click();
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
 }
 async function unlock(page: Page) {
@@ -85,7 +88,7 @@ test("T-10/12/13 full workflow, ciphertext inspection, storage, screenshots", as
     .getByRole("link", { name: "All entries", exact: true })
     .first()
     .click();
-  await page.getByRole("link", { name: "Add entry", exact: true }).click();
+  await page.getByRole("button", { name: "Add entry", exact: true }).click();
   await page
     .getByRole("combobox", { name: "Entry type", exact: true })
     .selectOption("note");
@@ -94,6 +97,11 @@ test("T-10/12/13 full workflow, ciphertext inspection, storage, screenshots", as
     .getByLabel("Note", { exact: true })
     .fill("synthetic private note for the assessment");
   await page.getByRole("button", { name: "Save entry", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page
+    .locator(".entry-row")
+    .filter({ hasText: "Project field notes" })
+    .click();
   await expect(
     page.getByRole("heading", { name: "Project field notes" }),
   ).toBeVisible();
@@ -127,7 +135,7 @@ test("T-10/12/13 full workflow, ciphertext inspection, storage, screenshots", as
   ).toEqual([]);
   await page.setViewportSize({ width: 360, height: 800 });
   await expect(
-    page.getByRole("link", { name: "Add entry", exact: true }),
+    page.getByRole("button", { name: "Add entry", exact: true }),
   ).toBeVisible();
   expect(
     await page.evaluate(
@@ -208,7 +216,7 @@ test("T-10 failed save keeps draft; conflict requires explicit discard", async (
   page,
 }) => {
   await register(page);
-  await page.getByRole("link", { name: "Add entry", exact: true }).click();
+  await page.getByRole("button", { name: "Add entry", exact: true }).click();
   await page.getByLabel("Title", { exact: true }).fill("Retained draft");
   await page.getByLabel("Password", { exact: true }).fill(secret);
   await page.route("**/api/vault/items", (r) =>
@@ -232,6 +240,11 @@ test("T-10 failed save keeps draft; conflict requires explicit discard", async (
   );
   await page.unroute("**/api/vault/items");
   await page.getByRole("button", { name: "Save entry", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page
+    .locator(".entry-row")
+    .filter({ hasText: "Retained draft" })
+    .click();
   await expect(
     page.getByRole("heading", { name: "Retained draft" }),
   ).toBeVisible();
@@ -298,13 +311,19 @@ test("T-11 lock during delayed refresh, cross-tab lock, idle deadline, draft cle
   await expect(
     other.getByRole("heading", { name: "Unlock your vault" }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Add entry", exact: true }).click();
+  await page.getByRole("button", { name: "Add entry", exact: true }).click();
   await page
     .getByLabel("Title", { exact: true })
     .fill("Unsaved sensitive title");
   await page.getByLabel("Password", { exact: true }).fill(secret);
-  await page.getByRole("button", { name: "Lock vault" }).click();
+  await unlock(other);
+  await other.getByRole("button", { name: "Lock vault" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Unlock your vault" }),
+  ).toBeVisible();
   await unlock(page);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "Add entry", exact: true }).click();
   await expect(page.getByLabel("Title", { exact: true })).toHaveValue("");
   await page.clock.install();
   await page.clock.fastForward(300001);
@@ -372,4 +391,75 @@ test("T-06/11 expiry clears local secrets; failed logout provides a working retr
     page.getByRole("button", { name: "Sign in", exact: true }),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Lock vault" })).toHaveCount(0);
+});
+
+test("add-entry modal stays on vault, traps focus, cancels cleanly and fits mobile", async ({
+  page,
+}) => {
+  await register(page);
+  const initialUrl = page.url();
+  let creates = 0;
+  page.on("request", (r) => {
+    if (r.method() === "POST" && r.url().endsWith("/api/vault/items"))
+      creates++;
+  });
+  await page
+    .getByRole("textbox", { name: "Search entries" })
+    .fill("keep filter");
+  const add = page.getByRole("button", { name: "Add entry", exact: true });
+  await add.click();
+  const dialog = page.getByRole("dialog", { name: "Add an entry" });
+  await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(initialUrl);
+  await expect(dialog.getByLabel("Title", { exact: true })).toBeFocused();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  expect(
+    (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze())
+      .violations,
+  ).toEqual([]);
+  await page.screenshot({
+    path: "docs/screenshots/add-entry-desktop.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 360, height: 800 });
+  await expect(
+    dialog.getByRole("button", { name: "Save entry", exact: true }),
+  ).toBeInViewport();
+  await expect(
+    dialog.getByRole("button", { name: "Cancel", exact: true }),
+  ).toBeInViewport();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.screenshot({
+    path: "docs/screenshots/add-entry-mobile.png",
+    fullPage: true,
+  });
+  await dialog.getByLabel("Title", { exact: true }).fill("Discarded draft");
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).focus();
+  await page.keyboard.press("Tab");
+  // Chromium can visit browser chrome between the last and first dialog control.
+  if (await page.evaluate(() => document.activeElement === document.body))
+    await page.keyboard.press("Tab");
+  await expect(
+    dialog.getByRole("button", { name: "Close dialog" }),
+  ).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(add).toBeFocused();
+  await expect(
+    page.getByRole("textbox", { name: "Search entries" }),
+  ).toHaveValue("keep filter");
+  await add.click();
+  await expect(page.getByLabel("Title", { exact: true })).toHaveValue("");
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page).toHaveURL(initialUrl);
+  expect(creates).toBe(0);
+  await page.goto("/vault/new");
+  await unlock(page);
+  await expect(page).toHaveURL(/\/vault$/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
