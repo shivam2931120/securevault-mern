@@ -2,7 +2,7 @@
 
 Date: 18 December 2026 (Asia/Kolkata). Linux workstation; Node 24.24.0; MongoDB 8.0.16 via Docker with persistent named volume; final browser run used Playwright Chromium 160. Earlier debugging runs also used installed Brave 159. Production KDF settings remained 600,000 PBKDF2 iterations in browser acceptance; Argon2id remained 19,456 KiB / 2 / 1.
 
-## Final local results
+## Initial implementation results
 
 | Actual command/check | Result |
 |---|---|
@@ -68,3 +68,6 @@ Applied the user-supplied terminal design to client presentation only: self-host
 19 unit/component/API tests pass, including new shared Mongo rate-limit concurrency/expiry tests across independent app instances and a listener-free function test with actual MongoDB, production cookies, origin rejection and missing-configuration 503. Lint/typecheck, all 5 E2E scenarios, production build and HTTPS restart smoke pass. Vercel built and deployed the terminal UI/Node function. Public root/login/deep SPA routes and self-hosted fonts return 200 with CSP; `/api/health` returns JSON 200; `/api/ready` returns explicit JSON 503 because Atlas credentials have not been supplied. No live registration/CRUD claim is made. Production origin and proxy trust env settings are configured. The deployment helper correctly refuses to publish a database secret when the required private file is missing.
 
 Vercel GitHub linking was rejected with a repository write/admin permission message. Direct CLI deployment succeeds; automatic GitHub deployment remains pending access configuration. See VERCEL-ATLAS.md.
+
+
+Hosted follow-up: [GitHub Actions run 50138417423](https://github.com/shivam2931120/securevault-mern/actions/runs/50138417423) passed on source commit `e179c3c`: npm ci, lint, typecheck, 19 tests, build, 5 E2E scenarios, and HTTPS production smoke. Vercel deployment `dpl_JAcigUxP5URFuQUFRSchEhEq5zxd` is Ready at https://securevault-mern.vercel.app and uses Node.js 24.x, confirmed through deployment metadata. Atlas connection/real live CRUD remain pending; readiness 503 is intentional and verified.
