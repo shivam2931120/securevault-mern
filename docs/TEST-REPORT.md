@@ -86,3 +86,7 @@ Both private credential files are mode 600 and excluded from Git, Vercel uploads
 ## Add-entry modal update
 
 Lint/typecheck, 19 unit/component/API tests, all 6 browser scenarios, production build and HTTPS restart smoke pass. Entry creation remains on `/vault`, closes after successful save, and retains failed drafts. Cancel/Escape discard without POST, restore opener focus and preserve list search. The modal passes axe WCAG2 A/AA and inspected 1440x900 / 360x800 screenshots; Save/Cancel stay visible while the body scrolls. Cross-tab/idle locking clears modal drafts. Legacy `/vault/new` redirects to `/vault`.
+
+The modal update is deployed as `dpl_6MzXbgrvkWJimmKTNRdMnCjY7eaW` at https://securevault-mern.vercel.app. A synthetic live account verified modal save, Cancel/Escape dismissal, unchanged `/vault` URL and the saved list row; health/readiness return 200. Only that test account and its owned records were removed afterward. The first live automation completed the UI assertions but used an invalid relative health-check URL; the corrected run passed end to end.
+
+[Hosted CI run 50145447665](https://github.com/shivam2931120/securevault-mern/actions/runs/50145447665) passed on `f87e447`: lint/typecheck, 19 tests, build, 6 browser scenarios and production smoke.

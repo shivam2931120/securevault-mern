@@ -8,6 +8,7 @@ A focused password and secure-notes vault built with MongoDB, Express, React and
 
 ## Features
 
+- Add entries in a modal over the vault; successful save closes it, Cancel/Escape discard the draft.
 - Register/login, opaque cookie sessions, local unlock, manual and five-minute idle lock; reload restores a locked session.
 - Encrypted password/note CRUD, local search, type/favourite filters, safe URL links, reveal/copy and confirmed deletion.
 - Cryptographic password generation (12–64 characters, class controls, explicit copy/insert/save).
