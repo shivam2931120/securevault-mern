@@ -1,16 +1,16 @@
 {
-  "contract": "DESIGN.md: quiet slate/blue personal vault; find/open entries, primary Add entry, no password previews; labelled controls and useful states.",
+  "contract": "DESIGN.md: restrained Terminal CLI; self-hosted JetBrains Mono, black/green/amber, square panes, inverted actions/focus, one cursor, faint scanlines and minimal necessary copy.",
   "targetViewports": [
     "360x800",
     "1440x900"
   ],
   "accessibility": {
     "status": "pass",
-    "evidence": "Playwright axe WCAG2 A/AA scans passed on empty and populated vault screens after contrast fixes. Entry creation is activated with keyboard Enter. Native delete confirmation is exercised with cancellation and acceptance; controls use visible labels and focus outlines."
+    "evidence": "Terminal update: axe WCAG2 A/AA scans passed on empty/populated desktop vault and desktop/mobile login. Keyboard entry creation and login Tab order checked. High-contrast text, explicit labels, visible focus, native deletion confirmation and reduced-motion CSS retained."
   },
   "responsive": {
     "status": "pass",
-    "evidence": "Desktop 1440x900 and mobile 360x800 screenshots visually inspected. Mobile DOM scrollWidth is no greater than innerWidth; navigation, filters and entries fit without horizontal overflow."
+    "evidence": "Updated terminal screenshots inspected at 1440x900 and 360x800. Vault and login DOM width does not exceed viewport. Mobile labels and long values wrap; secondary text increased for readability."
   },
   "contentStates": {
     "loading": {
@@ -48,6 +48,11 @@
       "viewport": "360x800",
       "artifact": "screenshots/vault-mobile.png",
       "observation": "Same synthetic content reflows to mobile; top navigation and actions fit."
+    },
+    {
+      "viewport": "360x800",
+      "artifact": "screenshots/login-mobile.png",
+      "observation": "Compact terminal authentication pane, labelled inputs, inverted primary action, minimal copy and no horizontal overflow."
     }
   ]
 }

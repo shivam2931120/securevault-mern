@@ -16,12 +16,9 @@ export function Generator({
   const [message, setMessage] = useState("");
   return (
     <section className="generator">
-      <div className="section-label">PASSWORD GENERATOR</div>
-      <h2>A stronger starting point.</h2>
-      <p className="muted">
-        Generate locally, then copy or insert it. Nothing is saved
-        automatically.
-      </p>
+      <div className="section-label">~/generator</div>
+      <h2>Password generator</h2>
+      <p className="muted">Generate, then copy or insert. Save explicitly.</p>
       <label>
         Length: {length}
         <input
@@ -89,10 +86,7 @@ export function Generator({
         </>
       )}
       <p role="status">{message}</p>
-      <p className="fine-print">
-        Copied passwords stay on your clipboard until replaced. Automatic
-        clearing cannot be guaranteed.
-      </p>
+      <p className="fine-print">Clipboard contents stay until replaced.</p>
     </section>
   );
 }

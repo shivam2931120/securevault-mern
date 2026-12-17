@@ -40,33 +40,28 @@ export function App() {
       </a>
       <aside className="sidebar">
         <Link to="/vault" className="brand">
-          <span className="brand-mark">S</span>SecureVault
-          <span className="brand-dot">.</span>
+          <span className="brand-mark" aria-hidden="true">
+            [sv]
+          </span>
+          securevault
+          <span className="terminal-cursor" aria-hidden="true">
+            _
+          </span>
         </Link>
-        <div className="workspace-label">PERSONAL WORKSPACE</div>
+        <div className="workspace-label">~/vault</div>
         <nav aria-label="Main navigation">
           <NavLink to="/vault" end aria-label="All entries">
-            <span aria-hidden="true">▦</span> All entries{" "}
+            <span aria-hidden="true">[01]</span> All entries{" "}
             <small>{vault.entries.length}</small>
           </NavLink>
           <NavLink to="/generator">
-            <span aria-hidden="true">⌘</span> Password generator
+            <span aria-hidden="true">[02]</span> Password generator
           </NavLink>
         </nav>
         <div className="sidebar-bottom">
-          <div className="lock-note">
-            <span aria-hidden="true">◇</span>
-            <strong>Your vault, your key.</strong>
-            <p>Auto-locks after 5 minutes of inactivity.</p>
-          </div>
+          <p className="lock-note">Auto-lock: 5 min</p>
           <div className="account">
-            <span className="avatar">
-              {vault.identity.user.email[0].toUpperCase()}
-            </span>
-            <div>
-              <strong>Personal vault</strong>
-              <small>{vault.identity.user.email}</small>
-            </div>
+            <small>{vault.identity.user.email}</small>
           </div>
           <div className="sidebar-actions">
             <button onClick={vault.lock}>Lock vault</button>
@@ -77,13 +72,13 @@ export function App() {
       <div className="main-shell">
         <header className="topbar">
           <span>
-            Workspace <span aria-hidden="true">/</span>{" "}
+            <span aria-hidden="true">$</span>{" "}
             <strong>
               {location.pathname === "/generator" ? "Generator" : "My vault"}
             </strong>
           </span>
           <span className="unlocked-status">
-            <i /> Vault unlocked
+            <span aria-hidden="true">[OK]</span> Vault unlocked
           </span>
         </header>
         <main id="main" tabIndex={-1}>
@@ -102,9 +97,6 @@ export function App() {
             <Route path="*" element={<Navigate to="/vault" replace />} />
           </Routes>
         </main>
-        <footer className="app-footer">
-          SecureVault <span>Private by design. Thoughtful by default.</span>
-        </footer>
       </div>
     </div>
   );

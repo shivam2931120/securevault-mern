@@ -36,22 +36,21 @@ export function EntryList() {
     <>
       <div className="page-heading">
         <div>
-          <span className="eyebrow">YOUR PRIVATE WORKSPACE</span>
+          <span className="eyebrow">~/vault</span>
           <h1>
             All entries<span className="count">{vault.entries.length}</span>
           </h1>
-          <p className="muted">Everything important, in one quiet place.</p>
         </div>
         <Link className="button primary" to="/vault/new" aria-label="Add entry">
-          ＋ Add entry
+          <span aria-hidden="true">+</span> Add entry
         </Link>
       </div>
       <div className="toolbar">
         <label className="search">
-          <span aria-hidden="true">⌕</span>
+          <span aria-hidden="true">&gt;</span>
           <input
             aria-label="Search entries"
-            placeholder="Search your vault…"
+            placeholder="Search entries…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -86,14 +85,14 @@ export function EntryList() {
               className={`entry-symbol ${e.content?.type === "note" ? "note-symbol" : ""}`}
               aria-hidden="true"
             >
-              {e.content?.type === "note" ? "▤" : "⌘"}
+              {e.content?.type === "note" ? "#" : ">"}
             </span>
             <span className="entry-title">
               <strong>{e.content?.title ?? "Unreadable entry"}</strong>
               <small>
                 {e.unreadable
                   ? "Unable to decrypt — inspect this entry"
-                  : e.content?.tags.join(" · ") || "Private entry"}
+                  : e.content?.tags.join(" / ") || ""}
               </small>
             </span>
             <span className="type-pill">
@@ -103,13 +102,13 @@ export function EntryList() {
               {new Date(e.updatedAt).toLocaleDateString()}
             </span>
             <span aria-label={e.content?.favourite ? "Favourite" : undefined}>
-              {e.content?.favourite ? "★" : "›"}
+              {e.content?.favourite ? "*" : ">"}
             </span>
           </Link>
         ))}
         {!filtered.length && (
           <div className="empty">
-            <span aria-hidden="true">◇</span>
+            <span aria-hidden="true">[ ]</span>
             <h2>
               {vault.entries.length
                 ? "No matching entries"
@@ -117,8 +116,8 @@ export function EntryList() {
             </h2>
             <p>
               {vault.entries.length
-                ? "Try another search or clear your filters."
-                : "Add a password or a note. It will be encrypted before saving."}
+                ? "Try another search or clear filters."
+                : "Add a password or a secure note."}
             </p>
             {vault.entries.length ? (
               <button
@@ -139,7 +138,7 @@ export function EntryList() {
         )}
       </div>
       <div className="list-footer">
-        <span>◇ Encrypted in your browser</span>
+        <span>[OK] Browser encrypted</span>
         <button
           className="text-button"
           onClick={() =>
@@ -221,7 +220,7 @@ export function EntryDetail() {
         ) : (
           <>
             <div className="detail-meta">
-              {content.favourite ? "★ Favourite" : "Private entry"} ·{" "}
+              {content.favourite ? "* Favourite" : "Private entry"} ·{" "}
               {content.tags.join(", ") || "No tags"}
             </div>
             {content.type === "password" ? (
@@ -510,10 +509,7 @@ export function EntryForm() {
             Cancel
           </Link>
         </div>
-        <p className="fine-print">
-          Your title, tags, and content are encrypted together. Locking discards
-          this draft.
-        </p>
+        <p className="fine-print">Locking discards unsaved changes.</p>
       </form>
       {showGenerator && draft.type === "password" && (
         <Generator onInsert={(password) => change({ password })} />

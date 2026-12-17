@@ -91,34 +91,19 @@ export function Auth({ locked = false }: { locked?: boolean }) {
     <div className="auth-page">
       <section className="auth-story">
         <Link className="brand" to="/login">
-          <span className="brand-mark">S</span> SecureVault
-          <span className="brand-dot">.</span>
+          <span className="brand-mark" aria-hidden="true">
+            [sv]
+          </span>{" "}
+          securevault
+          <span className="terminal-cursor" aria-hidden="true">
+            _
+          </span>
         </Link>
-        <div>
-          <span className="eyebrow">A SPACE THAT’S ONLY YOURS</span>
-          <h1>
-            Your digital life.
-            <br />
-            Under your key.
-          </h1>
-          <p>
-            A focused home for passwords and private notes, encrypted in your
-            browser before they leave your device.
-          </p>
-          <div className="security-note">
-            <span aria-hidden="true">◇</span>
-            <div>
-              <strong>Your master password stays with you.</strong>
-              <p>One key for your vault. No recovery back door.</p>
-            </div>
-          </div>
-        </div>
-        <small>Personal vault · Browser encryption · MERN</small>
       </section>
       <section className="auth-form">
         <div className="auth-box">
           <span className="eyebrow">
-            {locked ? "WELCOME BACK" : "YOUR PRIVATE WORKSPACE"}
+            {locked ? "[LOCKED]" : register ? "~/register" : "~/login"}
           </span>
           <h2>
             {locked
@@ -127,13 +112,9 @@ export function Auth({ locked = false }: { locked?: boolean }) {
                 ? "Create your vault"
                 : "Welcome back"}
           </h2>
-          <p className="muted">
-            {locked
-              ? vault.identity?.user.email
-              : register
-                ? "A little peace of mind starts here."
-                : "Sign in to access your passwords and notes."}
-          </p>
+          {locked && (
+            <p className="muted account-email">{vault.identity?.user.email}</p>
+          )}
           {vault.notice && (
             <p role="status" className="notice">
               {vault.notice}
@@ -224,8 +205,7 @@ export function Auth({ locked = false }: { locked?: boolean }) {
             </p>
           )}
           <p className="fine-print">
-            Educational demonstration. Use synthetic credentials while
-            evaluating. Locking discards unsaved changes.
+            Educational demo. Use synthetic credentials.
           </p>
         </div>
       </section>
