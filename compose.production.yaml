@@ -1,0 +1,38 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      TRUST_PROXY_HOPS: 1
+      APP_ORIGIN: https://${VAULT_DOMAIN:?Set VAULT_DOMAIN}
+      MONGODB_URI: mongodb://vault:${MONGO_PASSWORD:?Set MONGO_PASSWORD}@mongo:27017/securevault?authSource=securevault
+    depends_on:
+      mongo:
+        condition: service_healthy
+  mongo:
+    image: mongo:8.0.16
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD}
+      MONGO_APP_PASSWORD: ${MONGO_PASSWORD:?Set MONGO_PASSWORD}
+    volumes: ["vault-production-data:/data/db", "./deploy/mongo-init.cjs:/docker-entrypoint-initdb.d/01-vault.js:ro"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  caddy:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    environment:
+      VAULT_DOMAIN: ${VAULT_DOMAIN:?Set VAULT_DOMAIN}
+    ports: ["80:80", "443:443"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy-data:/data", "caddy-config:/config"]
+    depends_on: [app]
+volumes:
+  vault-production-data:
+  caddy-data:
+  caddy-config:
