@@ -22,7 +22,8 @@
     "build": "vite build --config client/vite.config.ts && tsc -p server/tsconfig.json",
     "start": "node --env-file-if-exists=.env dist/server/src/index.js",
     "smoke": "node scripts/smoke.mjs",
-    "format": "prettier --write client/src server/src packages/shared/src tests scripts *.ts *.js"
+    "format": "prettier --write client/src server/src packages/shared/src tests scripts *.ts *.js",
+    "deploy:vercel": "node scripts/deploy-vercel.mjs"
   },
   "dependencies": {
     "argon2": "0.44.0",

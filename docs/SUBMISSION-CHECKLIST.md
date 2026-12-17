@@ -12,7 +12,8 @@ The implementation is not the entire assessment. Do not submit this checklist as
 - [x] GitHub Actions run 50133637447 on 3e6f619 completed successfully, including test-isolation follow-up.
 - [ ] 3–5 real Code0 activities with prompts, assistance, independent verification, outcomes and evidence.
 - [ ] Shivam reviews source and answers explain-back questions independently.
-- [ ] Optional live host/account/domain supplied and HTTPS deployment verified.
+- [x] Vercel target supplied; UI, HTTPS, API health, SPA routes and fonts verified at https://securevault-mern.vercel.app.
+- [ ] Atlas production URI configured; readiness and real live vault workflows verified.
 - [ ] Actual assessment email receipt timestamp checked; deadline = receipt +72 hours.
 - [ ] Actual submission destination known; placeholders are not destinations.
 - [ ] Submission sent by Shivam or explicitly authorized, with acknowledgement retained.

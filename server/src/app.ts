@@ -17,6 +17,7 @@ export function createApp(
     mutations: 120,
     windowMs: 15 * 60 * 1000,
   },
+  runtime = { serveClient: true, sharedLimits: false },
 ) {
   const app = express();
   app.disable("x-powered-by");
@@ -78,12 +79,12 @@ export function createApp(
       );
     next();
   });
-  app.use("/api/auth", authRouter(config, limits));
-  app.use("/api/vault", vaultRouter(config, limits));
+  app.use("/api/auth", authRouter(config, limits, runtime.sharedLimits));
+  app.use("/api/vault", vaultRouter(config, limits, runtime.sharedLimits));
   app.use("/api", (_req, _res) => {
     throw new HttpError(404, "NOT_FOUND", "API route not found.");
   });
-  if (config.NODE_ENV === "production") {
+  if (config.NODE_ENV === "production" && runtime.serveClient) {
     app.use(express.static(resolve("client/dist"), { index: false }));
     app.get("/{*path}", (_req, res) => {
       res.set("Cache-Control", "no-store");

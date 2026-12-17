@@ -69,3 +69,17 @@ export function serializeItem(item: Record<string, unknown>) {
     updatedAt,
   };
 }
+
+const rateLimitSchema = new mongoose.Schema(
+  {
+    key: { type: String, required: true, unique: true },
+    hits: { type: Number, required: true },
+    expiresAt: { type: Date, required: true },
+  },
+  { strict: "throw" },
+);
+rateLimitSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+export const RateLimitBucket = mongoose.model(
+  "RateLimitBucket",
+  rateLimitSchema,
+);

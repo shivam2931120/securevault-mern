@@ -13,5 +13,5 @@
     "noEmit": true,
     "types": ["node", "vitest/globals"]
   },
-  "include": ["client", "server", "packages", "tests", "*.ts"]
+  "include": ["client", "server", "packages", "tests", "*.ts", "api"]
 }

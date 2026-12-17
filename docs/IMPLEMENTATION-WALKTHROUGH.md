@@ -13,7 +13,7 @@
 | client/src/lib/crypto.ts | Protocol v1 derivation, verifier, AES-GCM envelopes and plaintext schema validation. |
 | client/src/lib/generator.ts | Crypto randomness, byte rejection sampling and complete-candidate rejection for unbiased class coverage. |
 | client/src/lib/api.ts | Relative fetch with cookie credentials, JSON/204, abort support, structured errors and protected 401 cleanup. |
-| client/src/styles.css | Slate/blue responsive layout, labels, focus and reduced-motion behavior. |
+| client/src/styles.css | Terminal CLI responsive layout, labels, focus and reduced-motion behavior. |
 | client/vite.config.ts | React build and local /api proxy; no browser DB configuration. |
 | packages/shared/src/index.ts | Strict Zod contracts: email, password policy, content union, canonical base64, UUID, envelopes, revisions and auth inputs. |
 | server/src/index.ts | Validate environment, connect MongoDB and indexes before listening, gracefully close server and DB. |
@@ -23,6 +23,11 @@
 | server/src/modules/authRoutes.ts | Auth controllers, strict parsing, rate limits and session responses. |
 | server/src/modules/vaultRoutes.ts | Owner-scoped encrypted CRUD controllers and atomic revision workflows. |
 | server/src/modules/auth.ts | Argon2id credentials, dummy verification, opaque session issuance/replacement, cookies, session ownership middleware and public user serialization. |
+| api/index.ts | Vercel Node entry without a port listener; config/DB failures yield sanitized 503, connection reuse and shared limits protect warm instances. |
+| server/src/lib/database.ts | Share connection/index initialization and a bounded pool across warm concurrent requests. |
+| server/src/middleware/mongoRateLimitStore.ts | Atomic Mongo counters with unique hashed keys and TTL expiry for cross-instance Vercel limits. |
+| scripts/deploy-vercel.mjs | Read the ignored Atlas URI, check connectivity, add it to sensitive Vercel env through stdin, deploy and verify readiness. |
+| tests/vercel.test.ts | Real MongoDB checks of the listener-free function, cookies, origin guards and missing-config failure. |
 | server/src/lib/errors.ts | Small HTTP error type carrying only safe public status/code/message. |
 | tests/config.test.ts | Startup configuration rejection and narrow proxy trust defaults. |
 | tests/crypto.test.ts | Real KDF/encryption, tamper/AAD/IV failure, schemas and generator properties. |
@@ -71,4 +76,4 @@ Start MongoDB, then run npm run lint, npm run typecheck, npm test, npm run build
 - **Why doesn't late refresh restore secrets?** The generation captured before the request no longer matches after lock.
 - **Why no clipboard auto-clear promise?** Permissions and subsequent user copying make reliable clearing unsafe to guarantee.
 - **What did Code0 contribute?** Pending actual activity; do not attribute independent Codex implementation to Code0.
-- **What remains insecure?** Compromised JavaScript/browser, weak-password offline guessing, credential/session replay, enumeration and single-process rate limits; see SECURITY.
+- **What remains insecure?** Compromised JavaScript/browser, weak-password offline guessing, credential/session replay, enumeration and standalone single-process rate limits (Vercel uses shared counters); see SECURITY.

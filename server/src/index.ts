@@ -1,13 +1,10 @@
 import mongoose from "mongoose";
 import { readConfig } from "./config/env.js";
 import { createApp } from "./app.js";
-import { User, Session, VaultItem } from "./modules/models.js";
+import { connectDatabase } from "./lib/database.js";
 const config = readConfig();
 try {
-  await mongoose.connect(config.MONGODB_URI, {
-    serverSelectionTimeoutMS: 5000,
-  });
-  await Promise.all([User.init(), Session.init(), VaultItem.init()]);
+  await connectDatabase(config.MONGODB_URI);
   const server = createApp(config).listen(config.PORT, () =>
     console.info(`SecureVault listening on port ${config.PORT}`),
   );

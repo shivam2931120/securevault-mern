@@ -26,4 +26,4 @@ Thank you for the opportunity.
 Shivam
 ```
 
-No live demo URL is included because no remote deployment exists. The README's real screenshots and local instructions are available. Verify the public URL without signing in and finish SUBMISSION-CHECKLIST before sending.
+Vercel URL: https://securevault-mern.vercel.app — UI/API deployment exists, but Atlas is not yet configured. Do not present it as a functional live demo until readiness and live workflows pass. The README's real screenshots and local instructions are available. Verify the public URL without signing in and finish SUBMISSION-CHECKLIST before sending.

@@ -1,6 +1,6 @@
 # Deployment runbook
 
-The app is a Node/Express service with MongoDB, not a static-only site. No paid resource has been provisioned. Public hosting requires a target account/server and domain. See TEST-REPORT for local production verification; do not interpret these instructions as a live URL.
+Vercel deployment: https://securevault-mern.vercel.app — terminal UI and API liveness are online; Atlas configuration is pending and readiness returns 503. Follow [Vercel + Atlas](VERCEL-ATLAS.md) to finish the connection. The Docker/manual hosting paths below remain alternatives. No paid database resource has been provisioned.
 
 ## Local development
 

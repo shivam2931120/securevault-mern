@@ -3,7 +3,12 @@ import mongoose from "mongoose";
 import request from "supertest";
 import { randomBytes } from "node:crypto";
 import { createApp } from "../server/src/app.js";
-import { User, Session, VaultItem } from "../server/src/modules/models.js";
+import {
+  User,
+  Session,
+  VaultItem,
+  RateLimitBucket,
+} from "../server/src/modules/models.js";
 import { hashToken } from "../server/src/modules/auth.js";
 import type { Config } from "../server/src/config/env.js";
 const uri =
@@ -53,13 +58,19 @@ async function account(email = "a@example.com") {
 }
 beforeAll(async () => {
   await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 });
-  await Promise.all([User.init(), Session.init(), VaultItem.init()]);
+  await Promise.all([
+    User.init(),
+    Session.init(),
+    VaultItem.init(),
+    RateLimitBucket.init(),
+  ]);
 });
 beforeEach(async () => {
   await Promise.all([
     User.deleteMany({}),
     Session.deleteMany({}),
     VaultItem.deleteMany({}),
+    RateLimitBucket.deleteMany({}),
   ]);
 });
 afterAll(async () => {
@@ -333,5 +344,46 @@ describe("T-09 protections and T-15/16 operational behavior", () => {
       (await a.agent.get("/api/vault/items")).body.data.items,
     ).toHaveLength(1);
     expect(hashToken("token")).toHaveLength(64);
+  });
+});
+
+describe("serverless shared rate limits", () => {
+  it("shares atomic counters between independent app instances and expires windows", async () => {
+    const settings = {
+      registration: 10,
+      auth: 3,
+      mutations: 120,
+      windowMs: 5000,
+    };
+    const a = createApp(config, settings, {
+      serveClient: false,
+      sharedLimits: true,
+    });
+    const b = createApp(config, settings, {
+      serveClient: false,
+      sharedLimits: true,
+    });
+    const results = await Promise.all(
+      Array.from({ length: 10 }, (_, i) =>
+        request(i % 2 ? a : b)
+          .post("/api/auth/params")
+          .set("Origin", origin)
+          .send({ email: "missing@example.com" }),
+      ),
+    );
+    expect(results.filter((r) => r.status === 404)).toHaveLength(3);
+    expect(results.filter((r) => r.status === 429)).toHaveLength(7);
+    const bucket = await RateLimitBucket.findOne().lean();
+    expect(bucket?.hits).toBe(10);
+    expect(bucket?.key).toMatch(/^[a-f0-9]{64}$/);
+    await RateLimitBucket.updateMany({}, { $set: { expiresAt: new Date(0) } });
+    expect(
+      (
+        await request(b)
+          .post("/api/auth/params")
+          .set("Origin", origin)
+          .send({ email: "missing@example.com" })
+      ).status,
+    ).toBe(404);
   });
 });

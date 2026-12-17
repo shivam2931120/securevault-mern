@@ -302,3 +302,8 @@ Design decisions above are project requirements, not claims that a cited source 
 - Code0 setup: https://www.frigga.cloud/docs/code0/install-and-connect
 - Code0 Marketplace: https://marketplace.visualstudio.com/items?itemName=frigga.code0
 - Zed extension model: https://zed.dev/docs/extensions/developing-extensions
+
+
+## Hosting extension — Vercel (user-selected, 18 December 2026)
+
+The user selected Vercel after initial implementation. Static React assets are served by Vercel and `/api/*` is routed to a single Express Node function on the same origin. The function reuses a bounded MongoDB pool. For that runtime, a fourth ephemeral RateLimitBucket collection (unique hashed key, hit counter, expiresAt TTL) provides atomic shared limits across instances. Standalone defaults remain unchanged. Missing cloud DB configuration yields explicit 503 readiness/API failures; no persistence fallback is introduced. Atlas credentials and successful live CRUD verification remain external gates.

@@ -1,3 +1,4 @@
+import { MongoRateLimitStore } from "../middleware/mongoRateLimitStore.js";
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import argon2 from "argon2";
@@ -23,12 +24,14 @@ import { HttpError } from "../lib/errors.js";
 export function authRouter(
   config: Config,
   limits: { registration: number; auth: number; windowMs: number },
+  sharedLimits = false,
 ) {
   const router = Router();
-  const limiter = (limit: number, windowMs: number) =>
+  const limiter = (limit: number, windowMs: number, prefix: string) =>
     rateLimit({
       windowMs,
       limit,
+      ...(sharedLimits ? { store: new MongoRateLimitStore(prefix) } : {}),
       standardHeaders: "draft-8",
       legacyHeaders: false,
       message: {
@@ -38,7 +41,7 @@ export function authRouter(
         },
       },
     });
-  const authLimit = limiter(limits.auth, limits.windowMs);
+  const authLimit = limiter(limits.auth, limits.windowMs, "auth");
   router.post("/params", authLimit, async (req, res) => {
     const { email } = paramsSchema.parse(req.body);
     const user = await User.findOne({ email });
@@ -55,7 +58,7 @@ export function authRouter(
   });
   router.post(
     "/register",
-    limiter(limits.registration, 60 * 60 * 1000),
+    limiter(limits.registration, 60 * 60 * 1000, "register"),
     async (req, res) => {
       const { authSecret, ...data } = registerSchema.parse(req.body);
       const user = await User.create({

@@ -1,0 +1,8 @@
+.env
+.env.*
+.git
+node_modules
+.vercel
+playwright-report
+test-results
+coverage

@@ -1,3 +1,4 @@
+import { MongoRateLimitStore } from "../middleware/mongoRateLimitStore.js";
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import {
@@ -10,12 +11,17 @@ import type { Config } from "../config/env.js";
 import { VaultItem, serializeItem } from "./models.js";
 import { authenticate } from "./auth.js";
 import { HttpError } from "../lib/errors.js";
-export function vaultRouter(config: Config, limits: { mutations: number }) {
+export function vaultRouter(
+  config: Config,
+  limits: { mutations: number },
+  sharedLimits = false,
+) {
   const router = Router();
   router.use(authenticate(config));
   const mutationLimit = rateLimit({
     windowMs: 60000,
     limit: limits.mutations,
+    ...(sharedLimits ? { store: new MongoRateLimitStore("vault") } : {}),
     keyGenerator: (_req, res) => res.locals.sessionId,
     standardHeaders: "draft-8",
     legacyHeaders: false,

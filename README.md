@@ -4,7 +4,7 @@ A focused password and secure-notes vault built with MongoDB, Express, React and
 
 [Public repository](https://github.com/shivam2931120/securevault-mern)
 
-**Assessment status:** implementation and local evidence are available; actual Code0 activities and submission remain **Pending**. Live hosting requires a destination/account. See [submission checklist](docs/SUBMISSION-CHECKLIST.md).
+**Assessment status:** implementation and local evidence are available; actual Code0 activities and submission remain **Pending**. [Vercel deployment](https://securevault-mern.vercel.app) is online, with Atlas database configuration still Pending. See [submission checklist](docs/SUBMISSION-CHECKLIST.md).
 
 ## Features
 
@@ -22,7 +22,11 @@ React form → validate → browser AES-GCM ciphertext → Express session/owner
 React view ← validate/decrypt locally ← owner-filtered encrypted response ← MongoDB
 ```
 
-`client/` owns UI/crypto; `server/` owns HTTP/auth/DB; `packages/shared/` owns strict contracts; `tests/` contains real MongoDB and browser checks. Production Express serves both API and built SPA from one HTTPS origin. [Walkthrough and explain-back questions](docs/IMPLEMENTATION-WALKTHROUGH.md) · [API](docs/API.md) · [security boundary](docs/SECURITY.md).
+`client/` owns UI/crypto; `server/` owns HTTP/auth/DB; `packages/shared/` owns strict contracts; `tests/` contains real MongoDB and browser checks. Vercel serves the built SPA and an Express Node function from one HTTPS origin; standalone Node/Docker serves both through Express. [Walkthrough and explain-back questions](docs/IMPLEMENTATION-WALKTHROUGH.md) · [API](docs/API.md) · [security boundary](docs/SECURITY.md).
+
+## Vercel deployment
+
+The [deployed interface](https://securevault-mern.vercel.app) and API health endpoint are online. Database-dependent actions remain unavailable until Atlas is configured. Follow the [Vercel + Atlas guide](docs/VERCEL-ATLAS.md), put your Atlas URI in the ignored `.env.production.local`, then run `npm run deploy:vercel`. This helper checks connectivity, adds the sensitive production variable through stdin, redeploys, and checks readiness. GitHub automatic deployments still need Vercel repository access.
 
 ## Installation and setup
 
@@ -73,6 +77,6 @@ Codex independently implemented the application from the supplied PRD/TRD/master
 
 Fresh source written for this project; no code copied from the earlier Next.js/mobile repository. The idea and supplied specifications originate from the earlier SecureVault. [Provenance](docs/REUSE-NOTES.md).
 
-Not an audited password manager. No recovery, password changes, MFA, autofill, migration, sharing, offline mode or integrations. Browser compromise can expose unlocked data. Weak passwords permit offline guessing; params enables email enumeration; a derived login secret can be replayed. Clipboard clearing and physical JavaScript memory erasure are not guaranteed. Small-vault loading/search and single-process rate limits limit scale. [Complete limitations](docs/SECURITY.md).
+Not an audited password manager. No recovery, password changes, MFA, autofill, migration, sharing, offline mode or integrations. Browser compromise can expose unlocked data. Weak passwords permit offline guessing; params enables email enumeration; a derived login secret can be replayed. Clipboard clearing and physical JavaScript memory erasure are not guaranteed. Small-vault loading/search and standalone in-memory rate limits limit scale; Vercel uses shared MongoDB counters. [Complete limitations](docs/SECURITY.md).
 
 [PRD](docs/PRD.md) · [TRD](docs/TRD.md) · [requirements/evidence](docs/REQUIREMENTS-TRACEABILITY.md) · [submission checklist](docs/SUBMISSION-CHECKLIST.md).

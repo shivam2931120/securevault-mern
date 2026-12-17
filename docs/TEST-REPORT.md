@@ -45,7 +45,7 @@ Browser tests caught strict envelope validation rejecting legitimate revision/ti
 
 ## External evidence and limits
 
-GitHub publication and hosted CI status are recorded after remote execution below; until recorded, no successful CI claim is made. No remote host/domain was provided, so there is no live public application URL. Local self-signed HTTPS is test infrastructure only. Code0 activity, independent human explain-back, deadline/receipt timestamp, submission destination and submission are pending. See CODE0-ACTIVITY-LOG.md and SUBMISSION-CHECKLIST.md.
+GitHub publication and hosted CI status are recorded after remote execution below; until recorded, no successful CI claim is made. At that initial stage no remote host/domain had been provided. A Vercel deployment now exists; see the Vercel section below for its database-pending status. Local self-signed HTTPS is test infrastructure only. Code0 activity, independent human explain-back, deadline/receipt timestamp, submission destination and submission are pending. See CODE0-ACTIVITY-LOG.md and SUBMISSION-CHECKLIST.md.
 
 
 ## Additional measurements and remote checks
@@ -56,3 +56,15 @@ Public repository: https://github.com/shivam2931120/securevault-mern (PUBLIC met
 
 
 Final hosted verification: [https://github.com/shivam2931120/securevault-mern/actions/runs/50133637447](https://github.com/shivam2931120/securevault-mern/actions/runs/50133637447) **passed** on commit `3e6f619`, including per-run database isolation, npm ci, lint, typecheck, all 17 tests, build, all 5 E2E scenarios, and production HTTPS restart smoke. The final evidence-only documentation commit skips repeating CI; application and test source are unchanged from that verified commit.
+
+
+## Terminal UI update
+
+Applied the user-supplied terminal design to client presentation only: self-hosted JetBrains Mono, dark green/amber tokens, square panes and controls, subtle scanlines, one reduced-motion-aware cursor, and shorter copy. Lint/typecheck passed; all 5 existing E2E scenarios passed after the change, alongside production build and HTTPS smoke. Additional desktop/mobile login axe, width, keyboard focus and font-loading checks passed. Updated screenshots were visually inspected at 1440x900 and 360x800. The terminal UI has since been deployed to Vercel; its live desktop/mobile layout and axe checks pass. Database-dependent live workflows remain pending Atlas setup.
+
+
+## Vercel deployment adaptation
+
+19 unit/component/API tests pass, including new shared Mongo rate-limit concurrency/expiry tests across independent app instances and a listener-free function test with actual MongoDB, production cookies, origin rejection and missing-configuration 503. Lint/typecheck, all 5 E2E scenarios, production build and HTTPS restart smoke pass. Vercel built and deployed the terminal UI/Node function. Public root/login/deep SPA routes and self-hosted fonts return 200 with CSP; `/api/health` returns JSON 200; `/api/ready` returns explicit JSON 503 because Atlas credentials have not been supplied. No live registration/CRUD claim is made. Production origin and proxy trust env settings are configured. The deployment helper correctly refuses to publish a database secret when the required private file is missing.
+
+Vercel GitHub linking was rejected with a repository write/admin permission message. Direct CLI deployment succeeds; automatic GitHub deployment remains pending access configuration. See VERCEL-ATLAS.md.
