@@ -14,7 +14,7 @@ sudo chmod 4755 /home/shivam/.local/opt/vscode/chrome-sandbox
 code /home/shivam/securevault-mern
 ```
 
-This configures the official helper instead of disabling the sandbox. Account sign-in, seat, repository indexing and provider interaction are not yet verified.
+This configures the official helper instead of disabling the sandbox. The user has since opened CodeZero and supplied one actual review with Codex selected. Sandbox helper ownership is now root:root / 4755; the launch blocker is resolved. Indexing state remains unconfirmed. See CODE0-ACTIVITY-LOG.md for the activity and remaining personal checks.
 
 ## Connect your account
 

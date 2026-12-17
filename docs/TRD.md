@@ -309,3 +309,11 @@ Design decisions above are project requirements, not claims that a cited source 
 ## Hosting extension — Vercel (user-selected, 18 December 2026)
 
 The user selected Vercel after initial implementation. Static React assets are served by Vercel and `/api/*` is routed to a single Express Node function on the same origin. The function reuses a bounded MongoDB pool. For that runtime, a fourth ephemeral RateLimitBucket collection (unique hashed key, hit counter, expiresAt TTL) provides atomic shared limits across instances. Standalone defaults remain unchanged. Missing cloud DB configuration yields explicit 503 readiness/API failures; no persistence fallback is introduced. Atlas credentials and successful live CRUD verification remain external gates.
+
+## Code0 review follow-up — 18 December 2026
+
+Vault calls carry an optional expected-account precondition (`X-Vault-User`) so the server can reject a shared-cookie account switch atomically during authentication. The session remains the sole authority. Authenticated polling checks public identity/parameter changes and locks stale state; unlock obtains fresh authenticated parameters. Interactive authentication sends only a lock event to other tabs.
+
+Create drafts retain their UUID. Retransmission of an unchanged failed attempt reuses the exact ciphertext/IV, without a second encryption with the same IV. The API continues returning 409 for duplicate UUIDs; owner-scoped reconciliation confirms only the exact saved attempt. Changed content is never silently overwritten. Inputs expose associated registration validation errors.
+
+The expanded browser fixture uses a separate test-only server with an isolated test database and active rate limiters sized for the many accounts sharing loopback (50 registrations/hour, 100 combined auth attempts/15 minutes). Production defaults remain 10/30/120, and dedicated API tests assert rejection with real middleware. No runtime environment option disables rate protection.

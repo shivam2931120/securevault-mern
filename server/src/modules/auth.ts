@@ -70,6 +70,14 @@ export function authenticate(c: Config) {
         "UNAUTHENTICATED",
         "Your session expired. Please log in.",
       );
+    // This is a client precondition, never a source of authorization.
+    const expectedUser = req.get("X-Vault-User");
+    if (expectedUser && expectedUser !== user._id.toString())
+      throw new HttpError(
+        401,
+        "SESSION_CHANGED",
+        "Account changed. Reload and unlock the current account.",
+      );
     res.locals.user = user;
     res.locals.sessionId = session!._id.toString();
     next();

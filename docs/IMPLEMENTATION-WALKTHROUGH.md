@@ -81,3 +81,11 @@ Start MongoDB, then run npm run lint, npm run typecheck, npm test, npm run build
 - **What remains insecure?** Compromised JavaScript/browser, weak-password offline guessing, credential/session replay, enumeration and standalone single-process rate limits (Vercel uses shared counters); see SECURITY.
 
 Entry creation uses `NewEntryDialog.tsx` and the shared `EntryForm.tsx`; `Entries.tsx` keeps list filters mounted beneath the dialog. Native showModal provides background isolation, with initial title focus and opener restoration. The legacy `/vault/new` URL redirects to the list; editing retains its existing route.
+
+## Follow-up from the actual CodeZero review
+
+`api.ts` transports an expected-user precondition for vault calls. `authenticate` compares it against the session owner to prevent a tab from saving with A's key under B's newly replaced cookie. `VaultContext` refetches unlock parameters and compares public identities/parameters during polling, including while locked. New authentication broadcasts only `lock` to other tabs.
+
+`EntryForm` retains a draft UUID and encrypted attempt. If the first create committed but its response was lost, retry receives duplicate 409, retrieves the owner-scoped saved item and confirms exact ciphertext/IV/version before accepting it. A changed retry never overwrites the previous item. Auth errors are connected to their inputs through accessible descriptions.
+
+`tests/e2e/server.ts` is a test-only listener with an isolated database guard and real rate middleware. Its fixture-sized registration/auth budgets support multiple scenarios sharing loopback. Production startup does not import it. API tests independently verify configured rate rejections.

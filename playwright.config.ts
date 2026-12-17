@@ -19,7 +19,7 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: "tsx server/src/index.ts",
+      command: "tsx tests/e2e/server.ts",
       url: "http://127.0.0.1:4000/api/ready",
       reuseExistingServer: false,
       env: {

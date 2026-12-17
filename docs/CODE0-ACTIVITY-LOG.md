@@ -1,32 +1,30 @@
 # Code0 activity log
 
-Status: Pending. User confirmed no Code0 activities have been performed yet. This implementation was generated independently with Codex; this session is not evidence of using Code0.
+Status: One actual CodeZero review performed and supplied by Shivam. Personal independent verification and two to four further activities remain Pending. Codex follow-up work and checks are identified separately.
 
-Setup observed 18 December 2026: official VS Code 1.151.0 and frigga.code0 2.3.4 installed; Codex CLI 0.178.0 is authenticated with ChatGPT. Launch is blocked by Ubuntu sandbox-helper ownership until the user completes the administrator repair in [CODE0-SETUP.md](CODE0-SETUP.md). Frigga sign-in, seat, indexing and actual Code0 turns have not been observed. Installation does not count as an activity. Follow that setup guide for three selected prompts and independent checks; retain genuine redacted evidence under docs/code0-evidence/. Zed remains usable for normal editing.
+Setup: VS Code 1.151.0 / frigga.code0 2.3.4 installed. User screenshot confirms CodeZero opened with this repository and Codex selected. Ubuntu sandbox helper is now root-owned mode 4755; the prior launch blocker is resolved. Repository indexing state is not established by the supplied response.
 
-## Activity 1 — Understand the architecture and migration
+## Activity 1 — Architecture and requirements review
 
-Status: Pending
+Status: Performed; Shivam's independent verification Pending
 
-Prompt to run:
+Date/time: User supplied response 18 December 2026 (Asia/Kolkata); exact Code0 execution time unavailable.
 
-> Read the supplied SecureVault PRD and TRD and inspect this checkout. Identify the frontend, API, database, browser encryption, session, and ownership boundaries. If old SecureVault code is available, identify Next.js/Supabase assumptions that must change for MERN. Explain the smallest implementation structure. Distinguish files you inspected from suggestions. Do not claim features already work.
+Code0 version/provider: Installed frigga.code0 2.3.4; screenshot shows Codex selected.
 
-Date/time and timezone: Not recorded
+Prompt and actual response: [User-supplied review evidence](code0-evidence/01-architecture-review.md).
 
-Code0 version/provider: Not observed
+Help received: Traced four core flows and identified cross-account tab state, ambiguous create retries, cached unlock parameters and field-error gaps. It also questioned persistence verification.
 
-What Code0 helped with: Pending actual response
+Accepted/changed/rejected: Codex source inspection confirmed the first four findings and implemented scoped fixes/regressions. Corrected the persistence assessment after inspecting scripts/smoke.mjs, which actually restarts the built API process. No defect was invented for that point.
 
-Accepted/changed/rejected suggestions: Pending
+Files: VaultContext.tsx, Auth.tsx, EntryForm.tsx, Entries.tsx, api.ts, server auth.ts, API/browser tests; see the follow-up source commit and command results in TEST-REPORT.md.
 
-Files/commit: Pending actual activity
+Independent verification: Follow-up source review and executed checks by Codex, outside CodeZero, are documented in TEST-REPORT. Shivam must review the flows/diff and record his own independent check and outcome. No claim is made that he personally ran these checks yet.
 
-Independent verification and result: Pending; use actual commands and observations
+Outcome: Useful actual review; confirmed defects addressed in the follow-up. Personal explain-back/verification remains Pending.
 
-Outcome: Pending
-
-Evidence path: No evidence exists yet. Suggested: docs/code0-evidence/01.md
+Evidence: docs/code0-evidence/01-architecture-review.md; user-supplied screenshot and response in this conversation. The original screenshot was not committed to avoid publishing unrelated desktop/account context.
 
 ## Activity 2 — MongoDB models and encrypted CRUD
 

@@ -26,3 +26,7 @@ Envelope: `{ id: lowercase UUIDv4, cryptoVersion:1, encryptedData, iv }`. Cipher
 Statuses: 400 schema/JSON/UUID error; 401 missing/expired session or bad credentials; 403 absent/untrusted Origin; 404 unknown params email, absent item, other owner's item, or unknown API; 409 duplicate email/UUID or stale own revision; 413 oversized body; 415 non-JSON mutation; 429 limit (Retry-After header); 503 database unavailable; 500 sanitized unexpected error. API 404s never return HTML.
 
 Limits: register 10/hour/IP, params/login shared 30/15 minutes/IP, authenticated changes 120/minute/session. Sessions last eight hours without sliding extension.
+
+Browser vault requests include `X-Vault-User` with the identity paired to the current in-memory key. This optional precondition is compared with the authenticated session owner; a mismatch returns 401 `SESSION_CHANGED` before any item operation. It never supplies authorization or replaces the session. Owner fields in JSON remain forbidden. This closes the race where another tab replaces a shared cookie between a client session check and a write.
+
+Duplicate UUID creates still return 409. A retrying browser keeps its draft UUID and exact encrypted attempt; it can recover a lost successful response through the owner-scoped detail endpoint only when IV, ciphertext and crypto version match. A mismatching earlier item requires explicit review rather than overwrite.

@@ -1,3 +1,4 @@
+import { z, ZodError } from "zod";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
@@ -18,23 +19,44 @@ export function Auth({ locked = false }: { locked?: boolean }) {
   const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError("");
+    setFieldErrors({});
     const expected = vault.generation.current;
     try {
-      masterSchema.parse(password);
       if (locked) {
+        masterSchema.parse(password);
         await vault.unlock(password);
         return;
       }
-      const normalized = emailSchema.parse(email);
+      const { email: normalized } = z
+        .object({
+          email: emailSchema,
+          password: masterSchema,
+          confirm: z.string(),
+          accepted: z.boolean(),
+        })
+        .superRefine((value, ctx) => {
+          if (register && value.password !== value.confirm)
+            ctx.addIssue({
+              code: "custom",
+              path: ["confirm"],
+              message: "Passwords must match.",
+            });
+          if (register && !value.accepted)
+            ctx.addIssue({
+              code: "custom",
+              path: ["accepted"],
+              message: "Accept the recovery notice.",
+            });
+        })
+        .parse({ email, password, confirm, accepted });
       let identity: Identity;
       let key: CryptoKey;
       if (register) {
-        if (password !== confirm) throw new Error("Passwords must match.");
-        if (!accepted) throw new Error("Accept the recovery notice.");
         const authSalt = salt(),
           vaultSalt = salt();
         key = await vaultKey(password, vaultSalt);
@@ -68,10 +90,14 @@ export function Auth({ locked = false }: { locked?: boolean }) {
         });
         key = await vaultKey(password, params.vaultSalt);
       }
-      await vault.open(identity, key, expected);
+      await vault.open(identity, key, expected, true);
       if (vault.generation.current === expected) navigate("/vault");
     } catch (err) {
-      if (vault.generation.current === expected)
+      if (vault.generation.current === expected) {
+        if (err instanceof ZodError)
+          setFieldErrors(err.flatten().fieldErrors as Record<string, string[]>);
+        else if (err instanceof ApiError && err.fields)
+          setFieldErrors(err.fields);
         setError(
           err instanceof ApiError
             ? err.message
@@ -81,6 +107,7 @@ export function Auth({ locked = false }: { locked?: boolean }) {
                 ? err.message
                 : "Use a valid email and a 12–128 character master password.",
         );
+      }
     } finally {
       setPassword("");
       setConfirm("");
@@ -131,6 +158,10 @@ export function Auth({ locked = false }: { locked?: boolean }) {
                 Email address
                 <input
                   type="email"
+                  aria-invalid={!!fieldErrors.email}
+                  aria-describedby={
+                    fieldErrors.email ? "auth-email-error" : undefined
+                  }
                   autoComplete="email"
                   value={email}
                   maxLength={254}
@@ -139,10 +170,19 @@ export function Auth({ locked = false }: { locked?: boolean }) {
                 />
               </label>
             )}
+            {fieldErrors.email && (
+              <small id="auth-email-error" className="error">
+                {fieldErrors.email[0]}
+              </small>
+            )}
             <label>
               Master password
               <input
                 type="password"
+                aria-invalid={!!fieldErrors.password}
+                aria-describedby={
+                  fieldErrors.password ? "auth-password-error" : undefined
+                }
                 autoComplete={register ? "new-password" : "current-password"}
                 value={password}
                 minLength={12}
@@ -151,12 +191,21 @@ export function Auth({ locked = false }: { locked?: boolean }) {
                 required
               />
             </label>
+            {fieldErrors.password && (
+              <small id="auth-password-error" className="error">
+                {fieldErrors.password[0]}
+              </small>
+            )}
             {register && (
               <>
                 <label>
                   Confirm master password
                   <input
                     type="password"
+                    aria-invalid={!!fieldErrors.confirm}
+                    aria-describedby={
+                      fieldErrors.confirm ? "auth-confirm-error" : undefined
+                    }
                     autoComplete="new-password"
                     value={confirm}
                     minLength={12}
@@ -165,15 +214,29 @@ export function Auth({ locked = false }: { locked?: boolean }) {
                     required
                   />
                 </label>
+                {fieldErrors.confirm && (
+                  <small id="auth-confirm-error" className="error">
+                    {fieldErrors.confirm[0]}
+                  </small>
+                )}
                 <label className="check">
                   <input
                     type="checkbox"
+                    aria-invalid={!!fieldErrors.accepted}
+                    aria-describedby={
+                      fieldErrors.accepted ? "auth-accepted-error" : undefined
+                    }
                     checked={accepted}
                     onChange={(e) => setAccepted(e.target.checked)}
                     required
                   />
                   I understand that a lost master password cannot be recovered.
                 </label>
+                {fieldErrors.accepted && (
+                  <small id="auth-accepted-error" className="error">
+                    {fieldErrors.accepted[0]}
+                  </small>
+                )}
               </>
             )}
             {error && (

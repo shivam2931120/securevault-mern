@@ -26,12 +26,24 @@ type State = {
   generation: React.MutableRefObject<number>;
   lock: () => void;
   logout: () => Promise<void>;
-  open: (identity: Identity, key: CryptoKey, expected: number) => Promise<void>;
+  open: (
+    identity: Identity,
+    key: CryptoKey,
+    expected: number,
+    announce?: boolean,
+  ) => Promise<void>;
   unlock: (password: string) => Promise<void>;
   refresh: () => Promise<void>;
   acceptSaved: (item: StoredItem, expected: number) => Promise<void>;
   removeSaved: (id: string, expected: number) => void;
 };
+const sameVault = (a: Identity, b: Identity) =>
+  a.user.id === b.user.id &&
+  a.vault.vaultSalt === b.vault.vaultSalt &&
+  a.vault.protocolVersion === b.vault.protocolVersion &&
+  a.vault.kdfIterations === b.vault.kdfIterations &&
+  a.vault.verifier.iv === b.vault.verifier.iv &&
+  a.vault.verifier.encryptedData === b.vault.verifier.encryptedData;
 const Context = createContext<State | null>(null);
 export function VaultProvider({ children }: { children: ReactNode }) {
   const [identity, setIdentity] = useState<Identity | null>(null);
@@ -63,23 +75,29 @@ export function VaultProvider({ children }: { children: ReactNode }) {
     setIdentity(null);
     setNotice("Session expired. Please log in.");
   }, [clear]);
-  const load = useCallback(async (k: CryptoKey, expected: number) => {
-    const { items } = await api<{ items: StoredItem[] }>("/vault/items");
-    const decrypted = await Promise.all(
-      items.map(async (item) => {
-        try {
-          return { ...item, content: await decryptEntry(k, item) };
-        } catch {
-          return { ...item, unreadable: true };
-        }
-      }),
-    );
-    if (generation.current === expected) setEntries(decrypted);
-  }, []);
+  const load = useCallback(
+    async (k: CryptoKey, expected: number, userId: string) => {
+      const { items } = await api<{ items: StoredItem[] }>("/vault/items", {
+        expectedUserId: userId,
+      });
+      const decrypted = await Promise.all(
+        items.map(async (item) => {
+          try {
+            return { ...item, content: await decryptEntry(k, item) };
+          } catch {
+            return { ...item, unreadable: true };
+          }
+        }),
+      );
+      if (generation.current === expected) setEntries(decrypted);
+    },
+    [],
+  );
   const open = useCallback(
-    async (who: Identity, k: CryptoKey, expected: number) => {
+    async (who: Identity, k: CryptoKey, expected: number, announce = false) => {
+      if (announce) channel.current?.postMessage("lock");
       await verifyKey(k, who.vault.verifier);
-      await load(k, expected);
+      await load(k, expected, who.user.id);
       if (generation.current !== expected) return;
       setIdentity(who);
       key.current = k;
@@ -92,11 +110,22 @@ export function VaultProvider({ children }: { children: ReactNode }) {
   const unlock = async (password: string) => {
     if (!identity) return;
     const expected = generation.current;
-    const k = await vaultKey(password, identity.vault.vaultSalt);
-    await open(identity, k, expected);
+    const who = await api<Identity>("/auth/me");
+    if (generation.current !== expected) return;
+    if (!sameVault(identity, who)) {
+      clear();
+      setIdentity(who);
+      setNotice("Account changed. Unlock the current account.");
+      return;
+    }
+    if (who.vault.protocolVersion !== 1 || who.vault.kdfIterations !== 600000)
+      throw new Error("Unsupported vault protocol.");
+    const k = await vaultKey(password, who.vault.vaultSalt);
+    await open(who, k, expected);
   };
   const refresh = async () => {
-    if (key.current) await load(key.current, generation.current);
+    if (key.current && identity)
+      await load(key.current, generation.current, identity.user.id);
   };
   const acceptSaved = async (item: StoredItem, expected: number) => {
     if (!key.current || generation.current !== expected) return;
@@ -182,12 +211,9 @@ export function VaultProvider({ children }: { children: ReactNode }) {
     window.addEventListener("focus", focus);
     document.addEventListener("visibilitychange", focus);
     const timer = setInterval(check, 1000);
-    const session = setInterval(() => {
-      void api("/auth/me").catch(() => {});
-    }, 30000);
+
     return () => {
       clearInterval(timer);
-      clearInterval(session);
       ["pointerdown", "pointermove", "keydown", "touchstart"].forEach((e) =>
         window.removeEventListener(e, activity),
       );
@@ -195,6 +221,27 @@ export function VaultProvider({ children }: { children: ReactNode }) {
       document.removeEventListener("visibilitychange", focus);
     };
   }, [unlocked, lock]);
+  useEffect(() => {
+    if (!identity) return;
+    const expected = generation.current;
+    const checkSession = () => {
+      void api<Identity>("/auth/me")
+        .then((who) => {
+          if (generation.current !== expected || sameVault(identity, who))
+            return;
+          clear();
+          setIdentity(who);
+          setNotice("Account changed. Unlock the current account.");
+        })
+        .catch(() => {});
+    };
+    const session = setInterval(checkSession, 30000);
+    window.addEventListener("focus", checkSession);
+    return () => {
+      clearInterval(session);
+      window.removeEventListener("focus", checkSession);
+    };
+  }, [identity, clear, epoch]);
   return (
     <Context.Provider
       value={{

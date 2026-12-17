@@ -219,6 +219,13 @@ describe("T-07/08 real MongoDB encrypted CRUD and ownership", () => {
           .send({ revision: 1 })
       ).status,
     ).toBe(404);
+    const staleAccountWrite = await b.agent
+      .post("/api/vault/items")
+      .set("Origin", origin)
+      .set("X-Vault-User", a.result.body.data.user.id)
+      .send(item());
+    expect(staleAccountWrite.status).toBe(401);
+    expect(staleAccountWrite.body.error.code).toBe("SESSION_CHANGED");
     expect((await b.agent.get("/api/vault/items")).body.data.items).toEqual([]);
     const concurrent = await Promise.all(
       [1, 2].map(() =>

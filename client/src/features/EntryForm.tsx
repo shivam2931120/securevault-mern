@@ -4,9 +4,10 @@ import {
   contentSchema,
   type Content,
   type StoredItem,
+  type Envelope,
 } from "../../../packages/shared/src/index.js";
 import { useVault } from "../app/VaultContext.js";
-import { api } from "../lib/api.js";
+import { api, ApiError } from "../lib/api.js";
 import { encryptEntry } from "../lib/crypto.js";
 import { Generator } from "./Generator.js";
 type EntryFormProps = {
@@ -24,6 +25,8 @@ export function EntryForm({ onSaved, onBusyChange }: EntryFormProps = {}) {
   }, []);
   const { id } = useParams();
   const vault = useVault();
+  const [itemId] = useState(() => id ?? crypto.randomUUID());
+  const attempt = useRef<{ content: string; envelope: Envelope } | null>(null);
   const navigate = useNavigate();
   const existing = vault.entries.find((e) => e.id === id);
   const [draft, setDraft] = useState<Content>(
@@ -71,8 +74,12 @@ export function EntryForm({ onSaved, onBusyChange }: EntryFormProps = {}) {
           .map((v) => v.trim())
           .filter(Boolean),
       });
-      const itemId = id ?? crypto.randomUUID();
-      const envelope = await encryptEntry(key, itemId, content);
+      const serialized = JSON.stringify(content);
+      const envelope =
+        !id && attempt.current?.content === serialized
+          ? attempt.current.envelope
+          : await encryptEntry(key, itemId, content);
+      if (!id) attempt.current = { content: serialized, envelope };
       if (!active.current || expected !== vault.generation.current) return;
       let saved: StoredItem;
       if (id) {
@@ -82,14 +89,36 @@ export function EntryForm({ onSaved, onBusyChange }: EntryFormProps = {}) {
           `/vault/items/${id}`,
           {
             method: "PATCH",
+            expectedUserId: vault.identity!.user.id,
             body: { ...body, revision },
           },
         ));
       } else {
-        ({ item: saved } = await api<{ item: StoredItem }>("/vault/items", {
-          method: "POST",
-          body: envelope,
-        }));
+        try {
+          ({ item: saved } = await api<{ item: StoredItem }>("/vault/items", {
+            method: "POST",
+            body: envelope,
+            expectedUserId: vault.identity!.user.id,
+          }));
+        } catch (error) {
+          if (!(error instanceof ApiError) || error.status !== 409) throw error;
+          const { item } = await api<{ item: StoredItem }>(
+            `/vault/items/${itemId}`,
+            {
+              expectedUserId: vault.identity!.user.id,
+            },
+          );
+          // A retry is confirmed only if the persisted encrypted attempt matches exactly.
+          if (
+            item.iv !== envelope.iv ||
+            item.encryptedData !== envelope.encryptedData ||
+            item.cryptoVersion !== envelope.cryptoVersion
+          )
+            throw new Error(
+              "An earlier save already exists. Check the saved entry before editing it.",
+            );
+          saved = item;
+        }
       }
       if (!active.current || expected !== vault.generation.current) return;
       await vault.acceptSaved(saved, expected);
@@ -230,7 +259,7 @@ export function EntryForm({ onSaved, onBusyChange }: EntryFormProps = {}) {
         {error && (
           <div role="alert" className="error">
             {error}
-            {id && (
+            {(id || attempt.current) && (
               <button
                 type="button"
                 onClick={() => {
@@ -242,11 +271,13 @@ export function EntryForm({ onSaved, onBusyChange }: EntryFormProps = {}) {
                     return;
                   void vault
                     .refresh()
-                    .then(() => navigate(`/vault/${id}`))
+                    .then(() => navigate(`/vault/${itemId}`))
                     .catch((e) => setError(e.message));
                 }}
               >
-                Reload latest and discard draft
+                {id
+                  ? "Reload latest and discard draft"
+                  : "Check saved entry and discard draft"}
               </button>
             )}
           </div>

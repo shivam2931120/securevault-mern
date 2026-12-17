@@ -2,6 +2,12 @@ import { test, expect, type Page } from "@playwright/test";
 import mongoose from "mongoose";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync } from "node:fs";
+import {
+  salt,
+  authSecret,
+  vaultKey,
+  makeVerifier,
+} from "../../client/src/lib/crypto.js";
 const master = "Synthetic assessment master 123!";
 const secret = "synthetic-private-password-8484";
 const title = "Linear workspace";
@@ -526,4 +532,118 @@ test("confirmed mutations remain successful when a separate list refresh is unav
   await expect(page.locator(".entry-row")).toHaveCount(0);
   expect(creates).toBe(1);
   expect(listReads).toBe(1);
+});
+
+async function switchCookieAccount(page: Page) {
+  const email = `switch-${crypto.randomUUID()}@example.com`;
+  const authSalt = salt(),
+    vaultSalt = salt();
+  const response = await page.context().request.post("/api/auth/register", {
+    headers: { Origin: "http://localhost:5173" },
+    data: {
+      email,
+      authSalt,
+      vaultSalt,
+      authSecret: await authSecret(master, authSalt),
+      protocolVersion: 1,
+      kdfIterations: 600000,
+      verifier: await makeVerifier(await vaultKey(master, vaultSalt)),
+    },
+  });
+  expect(response.status()).toBe(201);
+  return email;
+}
+
+test("a changed cookie cannot save with another account's in-memory key", async ({
+  page,
+}) => {
+  await register(page);
+  await page.getByRole("button", { name: "Add entry", exact: true }).click();
+  await page.getByLabel("Title", { exact: true }).fill("Stale account draft");
+  await page.getByLabel("Password", { exact: true }).fill(secret);
+  // Simulate cookie replacement outside BroadcastChannel, without a 30-second poll.
+  const email = await switchCookieAccount(page);
+  await page.getByRole("button", { name: "Save entry", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Sign in", exact: true }),
+  ).toBeVisible();
+  const list = await page.context().request.get("/api/vault/items");
+  expect((await list.json()).data.items).toEqual([]);
+  await page.goto("/vault");
+  await expect(page.getByText(email, { exact: true })).toBeVisible();
+  await unlock(page);
+  await expect(page.locator(".entry-row")).toHaveCount(0);
+});
+
+test("unlock fetches current parameters and never opens a changed account with cached identity", async ({
+  page,
+}) => {
+  await register(page);
+  await page.getByRole("button", { name: "Lock vault" }).click();
+  const email = await switchCookieAccount(page);
+  await page.getByLabel("Master password", { exact: true }).fill(master);
+  await page.getByRole("button", { name: "Unlock vault" }).click();
+  await expect(
+    page.getByText("Account changed. Unlock the current account.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Unlock your vault" }),
+  ).toBeVisible();
+  await expect(page.getByText(email, { exact: true })).toBeVisible();
+  await unlock(page);
+});
+
+test("retry after a committed create with a lost response recovers the same entry", async ({
+  page,
+}) => {
+  await register(page);
+  let posts = 0;
+  const ids: string[] = [];
+  await page.route("**/api/vault/items", async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    posts++;
+    ids.push(route.request().postDataJSON().id);
+    if (posts === 1) {
+      const committed = await route.fetch();
+      expect(committed.status()).toBe(201);
+      await route.abort("failed");
+    } else await route.continue();
+  });
+  await page.getByRole("button", { name: "Add entry", exact: true }).click();
+  await page
+    .getByLabel("Title", { exact: true })
+    .fill("Lost response recovery");
+  await page.getByLabel("Password", { exact: true }).fill(secret);
+  await page.getByRole("button", { name: "Save entry", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("Connection failed");
+  await expect(page.getByLabel("Title", { exact: true })).toHaveValue(
+    "Lost response recovery",
+  );
+  await page.getByRole("button", { name: "Save entry", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator(".entry-row")).toHaveCount(1);
+  expect(posts).toBe(2);
+  expect(new Set(ids).size).toBe(1);
+  const list = await page.context().request.get("/api/vault/items");
+  expect((await list.json()).data.items).toHaveLength(1);
+});
+
+test("registration errors identify and describe the invalid field", async ({
+  page,
+}) => {
+  await page.goto("/register");
+  await page
+    .getByLabel("Email address")
+    .fill(`fields-${crypto.randomUUID()}@example.com`);
+  await page.getByLabel("Master password", { exact: true }).fill(master);
+  await page
+    .getByLabel("Confirm master password")
+    .fill("Different master 123!");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Create vault" }).click();
+  const confirm = page.getByLabel("Confirm master password");
+  await expect(confirm).toHaveAttribute("aria-invalid", "true");
+  await expect(confirm).toHaveAccessibleDescription("Passwords must match.");
 });

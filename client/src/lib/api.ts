@@ -14,6 +14,7 @@ export async function api<T>(
     body?: unknown;
     signal?: AbortSignal;
     notify401?: boolean;
+    expectedUserId?: string;
   } = {},
 ): Promise<T> {
   let response: Response;
@@ -21,10 +22,14 @@ export async function api<T>(
     response = await fetch(`/api${path}`, {
       method: options.method ?? "GET",
       credentials: "same-origin",
-      headers:
-        options.body !== undefined
+      headers: {
+        ...(options.body !== undefined
           ? { "Content-Type": "application/json" }
-          : {},
+          : {}),
+        ...(options.expectedUserId
+          ? { "X-Vault-User": options.expectedUserId }
+          : {}),
+      },
       body:
         options.body !== undefined ? JSON.stringify(options.body) : undefined,
       signal: options.signal,

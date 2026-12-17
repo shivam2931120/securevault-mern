@@ -1,3 +1,3 @@
 # Actual Code0 evidence
 
-No completed activities recorded yet. Save real, redacted CodeZero responses or screenshots here, then link them from CODE0-ACTIVITY-LOG.md. Do not include .env values, account tokens, personal vault contents or synthetic master passwords. Installation evidence belongs in CODE0-SETUP.md and does not substitute for the required development activities.
+One user-supplied CodeZero review is recorded in [01-architecture-review.md](01-architecture-review.md). Personal verification and further actual activities remain pending. Save genuine redacted responses/screenshots here and link them from CODE0-ACTIVITY-LOG.md. Installation alone does not count as an activity. Never include credentials or real vault content.

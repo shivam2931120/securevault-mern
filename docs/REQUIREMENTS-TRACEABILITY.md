@@ -28,7 +28,7 @@ Statuses apply to evidenced behavior, not assessment submission. Final test comm
 | Automated/manual demonstration | Implemented | Test commands and actual synthetic screenshots |
 | Public GitHub repository | Verified | https://github.com/shivam2931120/securevault-mern — PUBLIC metadata and anonymous HTTP 200 |
 | Actual successful CI | Verified | GitHub Actions run 50147197884 on 72ba3f1 passed install, lint, types, 19 tests, build, 7 E2E scenarios and production smoke |
-| 3–5 actual Code0 activities | Blocked | No activity records provided; run checkpoints in VS Code and save evidence |
+| 3–5 actual Code0 activities | Blocked | One real review supplied; personal verification and at least two more activities Pending; see CODE0-ACTIVITY-LOG |
 | Independent understanding | Blocked | Walkthrough/reference answers prepared; Shivam must review and explain |
 | Live deployment | Verified | https://securevault-mern.vercel.app — Atlas readiness 200, real browser password/note CRUD, reload/unlock, login/logout and encrypted Atlas record inspection passed |
 | Submission before receipt +72 hours | Blocked | Receipt timestamp and submission destination not supplied; no email sent |

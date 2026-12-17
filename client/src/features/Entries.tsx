@@ -190,6 +190,7 @@ export function EntryDetail() {
     try {
       await api(`/vault/items/${item.id}`, {
         method: "DELETE",
+        expectedUserId: vault.identity!.user.id,
         body: { revision: item.revision },
       });
       vault.removeSaved(item.id, expected);
