@@ -1,6 +1,6 @@
 # Code0 activity log
 
-Status: Two actual CodeZero reviews supplied. Activity 1 includes Shivam’s test verification; activity 2 personal verification and a third actual activity remain Pending. Codex follow-up work and checks are identified separately.
+Status: Two actual CodeZero reviews supplied. Activities 1 and 2 include Shivam’s test verification; a third actual activity remains Pending. Codex follow-up work and checks are identified separately.
 
 Setup: VS Code 1.151.0 / frigga.code0 2.3.4 installed. User screenshot confirms CodeZero opened with this repository and Codex selected. Ubuntu sandbox helper is now root-owned mode 4755; the prior launch blocker is resolved. Repository indexing state is not established by the supplied response.
 
@@ -28,7 +28,7 @@ Evidence: docs/code0-evidence/01-architecture-review.md; user-supplied screensho
 
 ## Activity 2 — MongoDB models and encrypted CRUD
 
-Status: Review performed; Shivam’s independent verification Pending
+Status: Completed — actual review and user-executed test verification evidenced
 
 Date/time: User supplied response 18 December 2026 (Asia/Kolkata); exact execution time unavailable.
 
@@ -42,19 +42,19 @@ Accepted/changed/rejected: Codex independently confirmed the model gap and added
 
 Files: server/src/modules/models.ts; tests/api.test.ts; API/SECURITY/TEST-REPORT and evidence documentation.
 
-Independent verification: Codex results are in TEST-REPORT. Shivam’s `npm test -- tests/api.test.ts` result and explanation remain Pending; prior screenshots establish activity 1's earlier run, not this new regression.
+Independent verification: Shivam supplied a VS Code terminal screenshot of `npm test -- tests/api.test.ts`: all 9 tests passed, one file passed, duration 5.55 seconds. The new direct-model validation regression is visibly included and passed. The screenshot shows the Node 24 PATH export resolving the terminal's npm lookup issue. His personal explain-back remains a separate assessment gate.
 
-Outcome: Useful scoped additional model protection; actual personal verification still Pending.
+Outcome: Model-level protection was added after the review, and Shivam independently reproduced the passing API/Mongo suite including the new direct-model regression.
 
 Evidence: docs/code0-evidence/02-mongo-crud-review.md and user-pasted CodeZero response in the conversation.
 
-## Activity 3 — Authentication and authorization review
+## Activity 3 — React lock lifecycle and UX
 
 Status: Pending
 
 Prompt to run:
 
-> Review registration, login, auth params, cookies, logout, session expiry, Origin checks, and vault ownership. Attempt to explain an attack where user B sends user A's UUID or a forged userId. Identify specific code paths and propose tests. Distinguish server authentication from browser key verification. Do not assume encryption replaces authorization.
+> Inspect the React auth/vault state and sensitive forms. Help implement or review manual/idle lock, reload-to-locked behaviour, logout cleanup, clipboard errors, and async cancellation. Check whether a late fetch/decryption can repopulate plaintext after lock. Review accessible dialogs and empty/error states. Keep the design within the PRD.
 
 Date/time and timezone: Not recorded
 
@@ -72,13 +72,13 @@ Outcome: Pending
 
 Evidence path: No evidence exists yet. Suggested: docs/code0-evidence/03.md
 
-## Activity 4 — React lock lifecycle and UX
+## Activity 4 — Authentication and authorization review
 
 Status: Pending
 
 Prompt to run:
 
-> Inspect the React auth/vault state and sensitive forms. Help implement or review manual/idle lock, reload-to-locked behaviour, logout cleanup, clipboard errors, and async cancellation. Check whether a late fetch/decryption can repopulate plaintext after lock. Review accessible dialogs and empty/error states. Keep the design within the PRD.
+> Review registration, login, auth params, cookies, logout, session expiry, Origin checks, and vault ownership. Attempt to explain an attack where user B sends user A's UUID or a forged userId. Identify specific code paths and propose tests. Distinguish server authentication from browser key verification. Do not assume encryption replaces authorization.
 
 Date/time and timezone: Not recorded
 

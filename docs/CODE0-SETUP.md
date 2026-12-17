@@ -34,9 +34,9 @@ Run these prompts separately in CodeZero. Review its response against the files,
 
 Independent check: open the cited files and follow the calls yourself. Explain why a valid server session does not unlock the AES key and why ciphertext still needs ownership checks. Record suggestions accepted/rejected and your observed outcome.
 
-### 2. Authentication/ownership — log Activity 3
+### 2. MongoDB models and encrypted CRUD — log Activity 2
 
-> Review tracked authentication and vault routes, cookie issuance, expiry, Origin guards, strict schemas and owner/revision queries. Do not read secrets or change files. Explain user B's attempt to read/update/delete user A's UUID, forged userId bodies, stale edits and replay implications. Identify any concrete defect and cite lines. Distinguish verified source facts from suggested tests.
+> Review the tracked MongoDB models and encrypted CRUD implementation. Check session ownership, strict validation, UUID uniqueness, atomic revision conflicts, and recovery after a lost create response. Explain what the server can and cannot validate inside ciphertext. Cite inspected files and report concrete findings. Do not read environment or credential files, change code, or claim tests ran.
 
 Independent check in the repository terminal:
 
@@ -45,9 +45,9 @@ export PATH=/home/shivam/.local/node24/bin:$PATH
 npm test -- tests/api.test.ts
 ```
 
-Read the two-user/expiry/revision assertions and actual terminal result. Save the response and your own verification; do not invent a bug if the review finds none.
+Shivam supplied a screenshot showing all 9 tests passed, including the new direct-model validation regression. See the actual activity evidence for provenance and results.
 
-### 3. UX/lock lifecycle — log Activity 4
+### 3. UX/lock lifecycle — log Activity 3
 
 > Review the tracked React vault context, entry modal, shared entry form and existing browser tests. Do not read credentials or edit files. Check successful save/cancel/Escape, focus restoration, failed saves, manual/idle/cross-tab lock, and late async completion. Compare P-04/P-07/P-10 and T-10/T-11. Explain how secrets are removed from rendered state and which limitations remain. Cite source and recommend only necessary changes.
 

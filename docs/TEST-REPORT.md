@@ -132,3 +132,7 @@ A new actual MongoDB integration test creates one valid document, rejects malfor
 Codex follow-up results: lint/typecheck pass, 20 tests pass in 5 files (14.19 seconds), production build passes. CodeZero ran no tests; Shivam's verification of this new regression remains Pending. His earlier 19-test/11-browser screenshots remain the evidence for activity 1. User-generated screenshot changes were preserved.
 
 Follow-up source commit `914fa5d` passed [GitHub Actions run 50154249798](https://github.com/shivam2931120/securevault-mern/actions/runs/50154249798): lint/typecheck, all 20 tests, build, all 11 browser scenarios and production restart smoke. A focused Codex rerun of `npm test -- tests/api.test.ts` passed all 9 API/Mongo tests (4.49 seconds). Active documentation links resolve. Vercel deployment `dpl_7unesvmmpS82mHjS9ULbaRZmFTDF` is Ready; live health/readiness return 200 and unauthenticated me returns 401.
+
+## User verification of CodeZero activity 2
+
+Shivam supplied a VS Code terminal screenshot of `npm test -- tests/api.test.ts`: one file / 9 tests passed, duration 5.55 seconds. The direct-model validation test is visibly included and passed. This is user-executed verification for activity 2, separate from Codex’s earlier execution. The screenshot also shows that exporting the existing Node 24 toolchain path resolved npm lookup in the new terminal; no apt npm installation is required for the project.

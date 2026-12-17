@@ -30,6 +30,10 @@ Retained: memory-only retry state and exact comparison. Persisting drafts/retry 
 
 Follow-up source commit: `914fa5d`. Commands/results are recorded in TEST-REPORT.md. These are Codex follow-up checks and are not attributed to CodeZero or Shivam.
 
-## Pending personal verification
+## User-executed independent verification
 
-Shivam should run `npm test -- tests/api.test.ts`, inspect the new direct-model validation test, and record his actual result. He should explain why encryption does not replace ownership and why a structurally valid envelope can remain unreadable. This activity's actual CodeZero review is evidenced; its personal verification remains Pending. A third actual activity is still required.
+Shivam supplied a VS Code terminal screenshot showing his Node 24 PATH export followed by `npm test -- tests/api.test.ts`. The result is one test file / 9 tests passed, duration 5.55 seconds; the direct-model validation regression is visibly listed and passed. No additional execution logs are inferred from the screenshot. This is distinct from Codex’s earlier 4.49-second run.
+
+The earlier terminal npm lookup problem is resolved by selecting the existing Node 24 installation; its path was also added to shell startup files for future terminals. This was a workstation setup issue, not an application/test failure.
+
+The actual review plus independently reproduced API tests complete the evidence for activity 2. A third actual activity and personal explain-back remain pending.
