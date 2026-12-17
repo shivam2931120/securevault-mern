@@ -31,7 +31,7 @@ Accepted fixes:
 - Registration associates actual validation messages with their fields through aria-invalid/aria-describedby.
 - Added actual browser regressions for unannounced cookie replacement, fresh unlock parameters, committed-create response loss and accessible registration errors. Existing API ownership checks now include a mismatched expected-account write.
 
-Actual command results and source commit are recorded in TEST-REPORT.md. Those checks were executed by Codex independently of Code0; they are not attributed to Shivam or to the CodeZero review.
+Source commit: `31ef6a5`. Actual command results are recorded in TEST-REPORT.md. Those checks were executed by Codex independently of Code0; they are not attributed to Shivam or to the CodeZero review.
 
 ## Remaining personal verification
 

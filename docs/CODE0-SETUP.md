@@ -6,7 +6,7 @@ Use Zed for editing and VS Code for the required Code0 work, opening the same `/
 
 Installed 18 December 2026: official VS Code 1.151.0 archive (Microsoft SHA-256 verified), frigga.code0 2.3.4 (CLI installation and listing verified), Codex CLI 0.178.0 (ChatGPT login status verified). VS Code lives at `/home/shivam/.local/opt/vscode`, with launcher `/home/shivam/.local/bin/code`.
 
-Ubuntu initially refused to launch because the SUID sandbox helper is not root-owned. Noninteractive sudo is unavailable, so the user must run this one-time repair locally; do not share the password:
+Ubuntu initially refused to launch because the SUID sandbox helper is not root-owned. The user completed the one-time repair; the commands below are retained for troubleshooting reference. Do not share the password:
 
 ```sh
 sudo chown root:root /home/shivam/.local/opt/vscode/chrome-sandbox
