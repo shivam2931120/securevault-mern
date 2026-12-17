@@ -27,7 +27,7 @@ Statuses apply to evidenced behavior, not assessment submission. Final test comm
 | All nine README topics | Implemented | README includes each topic; actual Code0 section visibly Pending |
 | Automated/manual demonstration | Implemented | Test commands and actual synthetic screenshots |
 | Public GitHub repository | Verified | https://github.com/shivam2931120/securevault-mern — PUBLIC metadata and anonymous HTTP 200 |
-| Actual successful CI | Verified | GitHub Actions run 50145447665 on f87e447 passed install, lint, types, 19 tests, build, 6 E2E scenarios and production smoke; audit follow-up results in TEST-REPORT |
+| Actual successful CI | Verified | GitHub Actions run 50147197884 on 72ba3f1 passed install, lint, types, 19 tests, build, 7 E2E scenarios and production smoke |
 | 3–5 actual Code0 activities | Blocked | No activity records provided; run checkpoints in VS Code and save evidence |
 | Independent understanding | Blocked | Walkthrough/reference answers prepared; Shivam must review and explain |
 | Live deployment | Verified | https://securevault-mern.vercel.app — Atlas readiness 200, real browser password/note CRUD, reload/unlock, login/logout and encrypted Atlas record inspection passed |

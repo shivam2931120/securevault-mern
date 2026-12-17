@@ -1,6 +1,8 @@
 # Code0 activity log
 
-Status: Pending. This implementation was generated independently with Codex; this session is not evidence of using Code0. No activity record, installed version, provider, seat, or screenshot was supplied. Open this checkout in VS Code with frigga.code0, sign in/select a working provider, execute 3–5 activities, review changes, run independent tests and save redacted results under docs/code0-evidence/. Zed does not install the VSIX. No claim is made that Code0 is absent from your machine.
+Status: Pending. User confirmed no Code0 activities have been performed yet. This implementation was generated independently with Codex; this session is not evidence of using Code0.
+
+Setup observed 18 December 2026: official VS Code 1.151.0 and frigga.code0 2.3.4 installed; Codex CLI 0.178.0 is authenticated with ChatGPT. Launch is blocked by Ubuntu sandbox-helper ownership until the user completes the administrator repair in [CODE0-SETUP.md](CODE0-SETUP.md). Frigga sign-in, seat, indexing and actual Code0 turns have not been observed. Installation does not count as an activity. Follow that setup guide for three selected prompts and independent checks; retain genuine redacted evidence under docs/code0-evidence/. Zed remains usable for normal editing.
 
 ## Activity 1 — Understand the architecture and migration
 

@@ -1,0 +1,67 @@
+# Code0 setup and assessment activities
+
+Use Zed for editing and VS Code for the required Code0 work, opening the same `/home/shivam/securevault-mern` checkout. Application deployment does not depend on either editor.
+
+## Workstation installation status
+
+Installed 18 December 2026: official VS Code 1.151.0 archive (Microsoft SHA-256 verified), frigga.code0 2.3.4 (CLI installation and listing verified), Codex CLI 0.178.0 (ChatGPT login status verified). VS Code lives at `/home/shivam/.local/opt/vscode`, with launcher `/home/shivam/.local/bin/code`.
+
+Ubuntu initially refused to launch because the SUID sandbox helper is not root-owned. Noninteractive sudo is unavailable, so the user must run this one-time repair locally; do not share the password:
+
+```sh
+sudo chown root:root /home/shivam/.local/opt/vscode/chrome-sandbox
+sudo chmod 4755 /home/shivam/.local/opt/vscode/chrome-sandbox
+code /home/shivam/securevault-mern
+```
+
+This configures the official helper instead of disabling the sandbox. Account sign-in, seat, repository indexing and provider interaction are not yet verified.
+
+## Connect your account
+
+1. Open VS Code with `code /home/shivam/securevault-mern` (or `/home/shivam/.local/bin/code` if your shell has not refreshed PATH). Trust this intended checkout if prompted.
+2. Open **CodeZero** in the Activity Bar. Choose **Sign in with Frigga**, complete your own browser sign-in/email verification, and select your intended organization. Account access and a CodeZero seat are separate; record an actual access error if blocked.
+3. Select **Codex** as provider. The existing Codex CLI is already authenticated with ChatGPT on this workstation. If the panel cannot detect it, restart VS Code from a terminal where `codex login status` succeeds. No new API key is necessary for this existing authenticated CLI route.
+4. In CodeZero **Files**, use **+** to add only `/home/shivam/securevault-mern`; wait for indexing. The command palette also offers **Code Zero: Add a Repository to Your Team's Graph** and **Code Zero: Show Indexing Status**. Do not add the whole home directory.
+5. Confirm the repository and provider appear. Installation alone does not complete a Code0 activity.
+
+## Complete three actual activities
+
+Run these prompts separately in CodeZero. Review its response against the files, execute the corresponding checks, and fill the matching sections of [CODE0-ACTIVITY-LOG.md](CODE0-ACTIVITY-LOG.md). Save the actual response or a redacted screenshot in `docs/code0-evidence/`. Existing Codex test results are context, not evidence that you personally ran a Code0 review.
+
+### 1. Architecture — log Activity 1
+
+> Review the tracked source of this SecureVault MERN checkout. Do not read .env files or credential files. Trace registration, login, local unlock and one entry Save from React through Express to MongoDB. Explain the two salts, session ownership, browser encryption and modal save response. Cite the exact files you inspected. Compare docs/PRD.md, docs/TRD.md and docs/COMPLIANCE-AUDIT.md. Report findings without changing files or claiming tests ran.
+
+Independent check: open the cited files and follow the calls yourself. Explain why a valid server session does not unlock the AES key and why ciphertext still needs ownership checks. Record suggestions accepted/rejected and your observed outcome.
+
+### 2. Authentication/ownership — log Activity 3
+
+> Review tracked authentication and vault routes, cookie issuance, expiry, Origin guards, strict schemas and owner/revision queries. Do not read secrets or change files. Explain user B's attempt to read/update/delete user A's UUID, forged userId bodies, stale edits and replay implications. Identify any concrete defect and cite lines. Distinguish verified source facts from suggested tests.
+
+Independent check in the repository terminal:
+
+```sh
+export PATH=/home/shivam/.local/node24/bin:$PATH
+npm test -- tests/api.test.ts
+```
+
+Read the two-user/expiry/revision assertions and actual terminal result. Save the response and your own verification; do not invent a bug if the review finds none.
+
+### 3. UX/lock lifecycle — log Activity 4
+
+> Review the tracked React vault context, entry modal, shared entry form and existing browser tests. Do not read credentials or edit files. Check successful save/cancel/Escape, focus restoration, failed saves, manual/idle/cross-tab lock, and late async completion. Compare P-04/P-07/P-10 and T-10/T-11. Explain how secrets are removed from rendered state and which limitations remain. Cite source and recommend only necessary changes.
+
+Stop any local dev server using ports 4000/5173, then independently run:
+
+```sh
+export PATH=/home/shivam/.local/node24/bin:$PATH
+npm run test:e2e
+```
+
+Use a new synthetic account at https://securevault-mern.vercel.app for a manual modal/cancel/save/lock/reload/unlock walkthrough. Record actual results. Do not capture your real vault or master password.
+
+For every activity record date/time, visible extension version/provider, actual prompt, help received, accepted/changed/rejected suggestions, files/commit, independent command/manual result, outcome and evidence path. A review can be a valid outcome without a code change; describe it honestly.
+
+## Sources
+
+Official setup and account/provider workflow: [Frigga install and connect](https://www.frigga.cloud/docs/code0/install-and-connect). Extension identity, repository commands and provider options: [frigga.code0 Marketplace](https://marketplace.visualstudio.com/items?itemName=frigga.code0). VS Code Linux distribution: [Microsoft installation documentation](https://code.visualstudio.com/docs/setup/linux). Checked 18 December 2026; actual installed UI remains the authority for visible labels.
