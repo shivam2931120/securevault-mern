@@ -1,6 +1,6 @@
 # Code0 activity log
 
-Status: Two actual CodeZero reviews supplied. Activities 1 and 2 include Shivam’s test verification; a third actual activity remains Pending. Codex follow-up work and checks are identified separately.
+Status: Three actual CodeZero reviews supplied. Activities 1 and 2 include Shivam’s test verification; activity 3 verification and personal explain-back remain Pending. Codex follow-up work and checks are identified separately.
 
 Setup: VS Code 1.151.0 / frigga.code0 2.3.4 installed. User screenshot confirms CodeZero opened with this repository and Codex selected. Ubuntu sandbox helper is now root-owned mode 4755; the prior launch blocker is resolved. Repository indexing state is not established by the supplied response.
 
@@ -50,31 +50,29 @@ Evidence: docs/code0-evidence/02-mongo-crud-review.md and user-pasted CodeZero r
 
 ## Activity 3 — React lock lifecycle and UX
 
-Status: Pending
+Status: Review performed; Shivam’s independent verification Pending
 
-Prompt to run:
+Date/time: User supplied response 18 December 2026 (Asia/Kolkata); exact execution time unavailable.
 
-> Inspect the React auth/vault state and sensitive forms. Help implement or review manual/idle lock, reload-to-locked behaviour, logout cleanup, clipboard errors, and async cancellation. Check whether a late fetch/decryption can repopulate plaintext after lock. Review accessible dialogs and empty/error states. Keep the design within the PRD.
+Code0 version/provider: Known installed frigga.code0 2.3.4 with Codex.
 
-Date/time and timezone: Not recorded
+Prompt and actual response: [User-supplied review evidence](code0-evidence/03-lock-ux-review.md).
 
-Code0 version/provider: Not observed
+Help received: Confirmed core cleanup/modal behavior and identified stale 401 expiry, pending-save editing, unlock focus, stale recovery navigation and peer-lock explanation gaps. It distinguished clipboard, physical-memory, in-flight-write and polling limits from defects.
 
-What Code0 helped with: Pending actual response
+Accepted/changed/rejected: Codex confirmed the five gaps and implemented focused lifecycle, editing and accessibility fixes. Also guarded the related abandoned-login continuation. Kept documented intentional limits and did not claim request rollback, clipboard clearing or guaranteed erasure.
 
-Accepted/changed/rejected suggestions: Pending
+Files: api.ts, VaultContext.tsx, Auth.tsx, EntryForm.tsx, Entries.tsx, styles.css; component/browser regressions and saving-state screenshots.
 
-Files/commit: Pending actual activity
+Independent verification: Codex execution is documented separately in TEST-REPORT. Shivam’s new test results and personal explanation remain Pending; prior user screenshots are evidence only for their respective earlier runs.
 
-Independent verification and result: Pending; use actual commands and observations
+Outcome: Three actual reviews now evidenced; this final review’s independent user verification is still needed.
 
-Outcome: Pending
-
-Evidence path: No evidence exists yet. Suggested: docs/code0-evidence/03.md
+Evidence: docs/code0-evidence/03-lock-ux-review.md and user-pasted CodeZero response in this conversation.
 
 ## Activity 4 — Authentication and authorization review
 
-Status: Pending
+Status: Deferred — optional additional activity; the required minimum is three actual activities
 
 Prompt to run:
 
@@ -98,7 +96,7 @@ Evidence path: No evidence exists yet. Suggested: docs/code0-evidence/04.md
 
 ## Activity 5 — Test gaps and refactoring
 
-Status: Pending
+Status: Deferred — optional additional activity; the required minimum is three actual activities
 
 Prompt to run:
 

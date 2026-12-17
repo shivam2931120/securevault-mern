@@ -317,3 +317,9 @@ Vault calls carry an optional expected-account precondition (`X-Vault-User`) so 
 Create drafts retain their UUID. Retransmission of an unchanged failed attempt reuses the exact ciphertext/IV, without a second encryption with the same IV. The API continues returning 409 for duplicate UUIDs; owner-scoped reconciliation confirms only the exact saved attempt. Changed content is never silently overwritten. Inputs expose associated registration validation errors.
 
 The expanded browser fixture uses a separate test-only server with an isolated test database and active rate limiters sized for the many accounts sharing loopback (50 registrations/hour, 100 combined auth attempts/15 minutes). Production defaults remain 10/30/120, and dedicated API tests assert rejection with real middleware. No runtime environment option disables rate protection.
+
+## Third CodeZero review — lifecycle and pending edits
+
+API requests capture an authentication lifecycle counter. Lock/logout, authentication attempts and relevant unmounts invalidate older requests' expiry notifications; current protected 401s still clear secrets. Success/decryption and navigation additionally check vault generation and the originating form remains mounted/current. This includes abandoned login and recovery refresh flows.
+
+Pending saves/recovery disable entry inputs and generator controls. Locked Auth explicitly focuses its password field; received lock signals show the same discard notice without rebroadcast. Clipboard contents, physical-memory erasure limits, already-sent writes and polling-based detection remain as documented.

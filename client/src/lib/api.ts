@@ -1,3 +1,8 @@
+// Only requests from the current authentication lifecycle may expire it.
+let lifecycle = 0;
+export function invalidateApiRequests() {
+  lifecycle++;
+}
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -17,6 +22,7 @@ export async function api<T>(
     expectedUserId?: string;
   } = {},
 ): Promise<T> {
+  const expectedLifecycle = lifecycle;
   let response: Response;
   try {
     response = await fetch(`/api${path}`, {
@@ -46,6 +52,7 @@ export async function api<T>(
   const json = await response.json();
   if (!response.ok) {
     if (
+      expectedLifecycle === lifecycle &&
       response.status === 401 &&
       path !== "/auth/login" &&
       options.notify401 !== false

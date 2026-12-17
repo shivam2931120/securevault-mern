@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useVault, type Entry } from "../app/VaultContext.js";
 import { api } from "../lib/api.js";
@@ -165,6 +165,13 @@ export function EntryList() {
   );
 }
 export function EntryDetail() {
+  const active = useRef(true);
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+    };
+  }, []);
   const { id } = useParams();
   const vault = useVault();
   const navigate = useNavigate();
@@ -194,12 +201,29 @@ export function EntryDetail() {
         body: { revision: item.revision },
       });
       vault.removeSaved(item.id, expected);
-      if (expected === vault.generation.current) navigate("/vault");
+      if (active.current && expected === vault.generation.current)
+        navigate("/vault");
     } catch (e) {
-      if (expected === vault.generation.current) {
+      if (active.current && expected === vault.generation.current) {
         setMessage((e as Error).message);
         setBusy(false);
       }
+    }
+  }
+  async function reloadLatest() {
+    if (busy) return;
+    const expected = vault.generation.current;
+    setBusy(true);
+    try {
+      await vault.refresh();
+      if (active.current && expected === vault.generation.current)
+        setMessage("Refreshed. Review the latest entry before retrying.");
+    } catch (error) {
+      if (active.current && expected === vault.generation.current)
+        setMessage((error as Error).message);
+    } finally {
+      if (active.current && expected === vault.generation.current)
+        setBusy(false);
     }
   }
   return (
@@ -289,18 +313,7 @@ export function EntryDetail() {
         </div>
         <p role="status">{message}</p>
         {message && (
-          <button
-            onClick={() =>
-              void vault
-                .refresh()
-                .then(() =>
-                  setMessage(
-                    "Refreshed. Review the latest entry before retrying.",
-                  ),
-                )
-                .catch((e) => setMessage(e.message))
-            }
-          >
+          <button disabled={busy} onClick={() => void reloadLatest()}>
             Reload latest entry
           </button>
         )}

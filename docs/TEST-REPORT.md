@@ -136,3 +136,15 @@ Follow-up source commit `914fa5d` passed [GitHub Actions run 50154249798](https:
 ## User verification of CodeZero activity 2
 
 Shivam supplied a VS Code terminal screenshot of `npm test -- tests/api.test.ts`: one file / 9 tests passed, duration 5.55 seconds. The direct-model validation test is visibly included and passed. This is user-executed verification for activity 2, separate from Codex’s earlier execution. The screenshot also shows that exporting the existing Node 24 toolchain path resolved npm lookup in the new terminal; no apt npm installation is required for the project.
+
+## CodeZero activity 3 — lifecycle, pending saves and focus
+
+Shivam supplied a third actual source review; provenance and accepted/intentional points are recorded in code0-evidence/03-lock-ux-review.md. Codex confirmed and fixed stale protected-401 notifications, editing after a save snapshot, unlock focus, recovery continuations after lock/navigation, and missing peer-lock explanations. Independent follow-up also guarded an abandoned login before key publication/navigation.
+
+Requests capture an authentication lifecycle counter. Lock/logout, authentication attempts and relevant unmounts invalidate older expiry notifications; current protected 401s still expire the session. Data publication and continuations additionally check vault generation and the originating form's mounted/current state. Native disabled fieldsets block entry/generator edits while saving or recovering. Locked Auth explicitly focuses its password input, and peer/local lock messages share the discard notice.
+
+New regressions: component test proves stale 401s reject without expiring newer state while current 401s still notify; browser test holds an old 401 across logout/new login; pending Save disables fields/generator/dismissal and then completes; recovery holds GET across lock or navigation; abandoned login cannot navigate/open after switching auth forms. Existing lifecycle scenario additionally asserts unlock focus and the peer discard notice. Existing modal axe scans pass with the new groups. Saving-state screenshots at 1440x900 and 360x800 were visually inspected; the persistent footer fits and body scrolls. UI evidence checker and active documentation links pass. User screenshot changes were backed up/restored around browser and smoke runs.
+
+Final local commands: lint/typecheck pass; all 21 unit/component/API tests pass in 5 files (10.77 seconds); all 16 browser scenarios pass (1.1 minutes); production build and actual HTTPS API-process-restart smoke pass. The initial five fixes first passed 15 browser scenarios; adding the related auth-navigation guard produced the final 16-scenario suite. An overly narrow callback return type was caught by typecheck and explicitly annotated before final verification. No crypto parameters, server ownership or rate protection were weakened.
+
+These executions are independent Codex follow-up, not CodeZero or Shivam execution. Third-activity personal verification, explain-back and submission remain Pending. Clipboard contents, physical memory erasure, already-sent writes and polling intervals retain the documented limitations.

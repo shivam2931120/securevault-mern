@@ -56,6 +56,7 @@ export function EntryForm({ onSaved, onBusyChange }: EntryFormProps = {}) {
     setDraft((d) => ({ ...d, ...values }) as Content);
   async function save(e: FormEvent) {
     e.preventDefault();
+    if (busy) return;
     setError("");
     setBusy(true);
     onBusyChange?.(true);
@@ -138,6 +139,27 @@ export function EntryForm({ onSaved, onBusyChange }: EntryFormProps = {}) {
       }
     }
   }
+  async function reloadLatest() {
+    if (
+      busy ||
+      !window.confirm("Discard your draft and reload the latest entry?")
+    )
+      return;
+    const expected = vault.generation.current;
+    setBusy(true);
+    onBusyChange?.(true);
+    try {
+      await vault.refresh();
+      if (active.current && expected === vault.generation.current)
+        navigate(`/vault/${itemId}`);
+    } catch (error) {
+      if (active.current && expected === vault.generation.current) {
+        setError((error as Error).message);
+        setBusy(false);
+        onBusyChange?.(false);
+      }
+    }
+  }
   return (
     <>
       {!inDialog && (
@@ -158,122 +180,118 @@ export function EntryForm({ onSaved, onBusyChange }: EntryFormProps = {}) {
         className={inDialog ? "entry-form" : "content-panel entry-form"}
         onSubmit={(e) => void save(e)}
       >
-        <label>
-          Entry type
-          <select
-            value={draft.type}
-            disabled={!!id}
-            onChange={(e) => {
-              const common = {
-                title: draft.title,
-                tags: draft.tags,
-                favourite: draft.favourite,
-              };
-              setDraft(
-                e.target.value === "note"
-                  ? { ...common, type: "note", notes: "" }
-                  : {
-                      ...common,
-                      type: "password",
-                      username: "",
-                      password: "",
-                      url: "",
-                    },
-              );
-              setShowGenerator(false);
-            }}
-          >
-            <option value="password">Password</option>
-            <option value="note">Secure note</option>
-          </select>
-        </label>
-        <label>
-          Title
-          <input
-            value={draft.title}
-            maxLength={100}
-            required
-            onChange={(e) => change({ title: e.target.value })}
-          />
-        </label>
-        {draft.type === "password" ? (
-          <>
-            <label>
-              Username
-              <input
-                autoComplete="off"
-                maxLength={254}
-                value={draft.username}
-                onChange={(e) => change({ username: e.target.value })}
-              />
-            </label>
-            <label>
-              Password
-              <input
-                type="password"
-                autoComplete="new-password"
-                maxLength={512}
-                required
-                value={draft.password}
-                onChange={(e) => change({ password: e.target.value })}
-              />
-            </label>
-            <button type="button" onClick={() => setShowGenerator((v) => !v)}>
-              {showGenerator ? "Close generator" : "Generate a password"}
-            </button>
-            <label>
-              Website URL
-              <input
-                type="url"
-                maxLength={2048}
-                placeholder="https://example.com"
-                value={draft.url}
-                onChange={(e) => change({ url: e.target.value })}
-              />
-            </label>
-          </>
-        ) : (
+        <fieldset
+          className="entry-fields"
+          aria-label="Entry fields"
+          disabled={busy}
+        >
           <label>
-            Note
-            <textarea
-              rows={10}
-              maxLength={10000}
+            Entry type
+            <select
+              value={draft.type}
+              disabled={!!id}
+              onChange={(e) => {
+                const common = {
+                  title: draft.title,
+                  tags: draft.tags,
+                  favourite: draft.favourite,
+                };
+                setDraft(
+                  e.target.value === "note"
+                    ? { ...common, type: "note", notes: "" }
+                    : {
+                        ...common,
+                        type: "password",
+                        username: "",
+                        password: "",
+                        url: "",
+                      },
+                );
+                setShowGenerator(false);
+              }}
+            >
+              <option value="password">Password</option>
+              <option value="note">Secure note</option>
+            </select>
+          </label>
+          <label>
+            Title
+            <input
+              value={draft.title}
+              maxLength={100}
               required
-              value={draft.notes}
-              onChange={(e) => change({ notes: e.target.value })}
+              onChange={(e) => change({ title: e.target.value })}
             />
           </label>
-        )}
-        <label>
-          Tags <span className="muted">(comma separated, up to 10)</span>
-          <input value={tags} onChange={(e) => setTags(e.target.value)} />
-        </label>
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={draft.favourite}
-            onChange={(e) => change({ favourite: e.target.checked })}
-          />
-          Add to favourites
-        </label>
+          {draft.type === "password" ? (
+            <>
+              <label>
+                Username
+                <input
+                  autoComplete="off"
+                  maxLength={254}
+                  value={draft.username}
+                  onChange={(e) => change({ username: e.target.value })}
+                />
+              </label>
+              <label>
+                Password
+                <input
+                  type="password"
+                  autoComplete="new-password"
+                  maxLength={512}
+                  required
+                  value={draft.password}
+                  onChange={(e) => change({ password: e.target.value })}
+                />
+              </label>
+              <button type="button" onClick={() => setShowGenerator((v) => !v)}>
+                {showGenerator ? "Close generator" : "Generate a password"}
+              </button>
+              <label>
+                Website URL
+                <input
+                  type="url"
+                  maxLength={2048}
+                  placeholder="https://example.com"
+                  value={draft.url}
+                  onChange={(e) => change({ url: e.target.value })}
+                />
+              </label>
+            </>
+          ) : (
+            <label>
+              Note
+              <textarea
+                rows={10}
+                maxLength={10000}
+                required
+                value={draft.notes}
+                onChange={(e) => change({ notes: e.target.value })}
+              />
+            </label>
+          )}
+          <label>
+            Tags <span className="muted">(comma separated, up to 10)</span>
+            <input value={tags} onChange={(e) => setTags(e.target.value)} />
+          </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={draft.favourite}
+              onChange={(e) => change({ favourite: e.target.checked })}
+            />
+            Add to favourites
+          </label>
+        </fieldset>
         {error && (
           <div role="alert" className="error">
             {error}
             {(id || attempt.current) && (
               <button
                 type="button"
-                onClick={() => {
-                  if (
-                    !window.confirm(
-                      "Discard your draft and reload the latest entry?",
-                    )
-                  )
-                    return;
-                  void vault
-                    .refresh()
-                    .then(() => navigate(`/vault/${itemId}`))
-                    .catch((e) => setError(e.message));
-                }}
+                disabled={busy}
+                onClick={() => void reloadLatest()}
               >
                 {id
                   ? "Reload latest and discard draft"
@@ -295,7 +313,13 @@ export function EntryForm({ onSaved, onBusyChange }: EntryFormProps = {}) {
         <p className="fine-print">Locking discards unsaved changes.</p>
       </form>
       {showGenerator && draft.type === "password" && (
-        <Generator onInsert={(password) => change({ password })} />
+        <fieldset
+          className="entry-fields generator-fields"
+          aria-label="Password generator controls"
+          disabled={busy}
+        >
+          <Generator onInsert={(password) => change({ password })} />
+        </fieldset>
       )}
     </>
   );

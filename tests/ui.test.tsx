@@ -10,7 +10,7 @@ import {
 } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { Generator } from "../client/src/features/Generator.js";
-import { api } from "../client/src/lib/api.js";
+import { api, invalidateApiRequests } from "../client/src/lib/api.js";
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
@@ -63,4 +63,34 @@ describe("T-10 accessible generator and API failure behavior", () => {
     await expect(api("/vault/items")).rejects.toThrow("Connection failed");
     vi.unstubAllGlobals();
   });
+});
+
+it("ignores stale 401 expiry notifications while current 401s still expire the session", async () => {
+  const expired = vi.fn();
+  window.addEventListener("session-expired", expired);
+  let release!: (value: unknown) => void;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          release = resolve;
+        }),
+    ),
+  );
+  const pending = api("/auth/me");
+  invalidateApiRequests();
+  const unauthorized = {
+    status: 401,
+    ok: false,
+    json: async () => ({ error: { message: "Expired" } }),
+  };
+  release(unauthorized);
+  await expect(pending).rejects.toThrow("Expired");
+  expect(expired).not.toHaveBeenCalled();
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(unauthorized));
+  await expect(api("/auth/me")).rejects.toThrow("Expired");
+  expect(expired).toHaveBeenCalledTimes(1);
+  window.removeEventListener("session-expired", expired);
+  vi.unstubAllGlobals();
 });

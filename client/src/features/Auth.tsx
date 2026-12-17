@@ -1,18 +1,28 @@
 import { z, ZodError } from "zod";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
   emailSchema,
   masterSchema,
   type Identity,
 } from "../../../packages/shared/src/index.js";
-import { api, ApiError } from "../lib/api.js";
+import { api, ApiError, invalidateApiRequests } from "../lib/api.js";
 import { authSecret, salt, vaultKey, makeVerifier } from "../lib/crypto.js";
 import { useVault } from "../app/VaultContext.js";
 export function Auth({ locked = false }: { locked?: boolean }) {
   const register = useLocation().pathname === "/register" && !locked;
   const vault = useVault();
   const navigate = useNavigate();
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const active = useRef(true);
+  useEffect(() => {
+    active.current = true;
+    if (locked) passwordRef.current?.focus();
+    return () => {
+      active.current = false;
+      invalidateApiRequests();
+    };
+  }, [locked]);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -22,14 +32,18 @@ export function Auth({ locked = false }: { locked?: boolean }) {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (busy) return;
+    invalidateApiRequests();
     setBusy(true);
     setError("");
     setFieldErrors({});
     const expected = vault.generation.current;
+    const isCurrent = () =>
+      active.current && vault.generation.current === expected;
     try {
       if (locked) {
         masterSchema.parse(password);
-        await vault.unlock(password);
+        await vault.unlock(password, isCurrent);
         return;
       }
       const { email: normalized } = z
@@ -60,16 +74,19 @@ export function Auth({ locked = false }: { locked?: boolean }) {
         const authSalt = salt(),
           vaultSalt = salt();
         key = await vaultKey(password, vaultSalt);
+        const credential = await authSecret(password, authSalt);
+        const verifier = await makeVerifier(key);
+        if (!isCurrent()) return;
         identity = await api<Identity>("/auth/register", {
           method: "POST",
           body: {
             email: normalized,
-            authSecret: await authSecret(password, authSalt),
+            authSecret: credential,
             authSalt,
             vaultSalt,
             protocolVersion: 1,
             kdfIterations: 600000,
-            verifier: await makeVerifier(key),
+            verifier,
           },
         });
       } else {
@@ -79,21 +96,26 @@ export function Auth({ locked = false }: { locked?: boolean }) {
           protocolVersion: number;
           kdfIterations: number;
         }>("/auth/params", { method: "POST", body: { email: normalized } });
+        if (!isCurrent()) return;
         if (params.protocolVersion !== 1 || params.kdfIterations !== 600000)
           throw new Error("Unsupported vault protocol.");
+        const credential = await authSecret(password, params.authSalt);
+        if (!isCurrent()) return;
         identity = await api<Identity>("/auth/login", {
           method: "POST",
           body: {
             email: normalized,
-            authSecret: await authSecret(password, params.authSalt),
+            authSecret: credential,
           },
         });
+        if (!isCurrent()) return;
         key = await vaultKey(password, params.vaultSalt);
       }
-      await vault.open(identity, key, expected, true);
-      if (vault.generation.current === expected) navigate("/vault");
+      if (!isCurrent()) return;
+      await vault.open(identity, key, expected, true, isCurrent);
+      if (isCurrent()) navigate("/vault");
     } catch (err) {
-      if (vault.generation.current === expected) {
+      if (isCurrent()) {
         if (err instanceof ZodError)
           setFieldErrors(err.flatten().fieldErrors as Record<string, string[]>);
         else if (err instanceof ApiError && err.fields)
@@ -109,9 +131,11 @@ export function Auth({ locked = false }: { locked?: boolean }) {
         );
       }
     } finally {
-      setPassword("");
-      setConfirm("");
-      setBusy(false);
+      if (active.current) {
+        setPassword("");
+        setConfirm("");
+        setBusy(false);
+      }
     }
   }
   return (
@@ -179,6 +203,7 @@ export function Auth({ locked = false }: { locked?: boolean }) {
               Master password
               <input
                 type="password"
+                ref={passwordRef}
                 aria-invalid={!!fieldErrors.password}
                 aria-describedby={
                   fieldErrors.password ? "auth-password-error" : undefined

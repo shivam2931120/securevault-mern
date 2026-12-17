@@ -688,10 +688,10 @@ dd {
 .entry-form {
   max-width: 700px;
 }
-.entry-form > button {
+.entry-fields > button {
   margin-bottom: 24px;
 }
-.entry-form + .generator {
+.entry-form + .generator-fields {
   margin-top: 24px;
 }
 .generator > p[role="status"],
@@ -1126,4 +1126,11 @@ input[type="range"]::-moz-range-thumb {
   .entry-dialog-header h2 {
     font-size: 18px;
   }
+}
+
+.entry-fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }

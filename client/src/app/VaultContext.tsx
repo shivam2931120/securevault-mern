@@ -12,7 +12,7 @@ import type {
   Identity,
   StoredItem,
 } from "../../../packages/shared/src/index.js";
-import { api, ApiError } from "../lib/api.js";
+import { api, ApiError, invalidateApiRequests } from "../lib/api.js";
 import { decryptEntry, verifyKey, vaultKey } from "../lib/crypto.js";
 export type Entry = StoredItem & { content?: Content; unreadable?: boolean };
 type State = {
@@ -31,12 +31,15 @@ type State = {
     key: CryptoKey,
     expected: number,
     announce?: boolean,
+    isCurrent?: () => boolean,
   ) => Promise<void>;
-  unlock: (password: string) => Promise<void>;
+  unlock: (password: string, isCurrent?: () => boolean) => Promise<void>;
   refresh: () => Promise<void>;
   acceptSaved: (item: StoredItem, expected: number) => Promise<void>;
   removeSaved: (id: string, expected: number) => void;
 };
+const lockNotice =
+  "Vault locked. Unsaved drafts and generated passwords were cleared.";
 const sameVault = (a: Identity, b: Identity) =>
   a.user.id === b.user.id &&
   a.vault.vaultSalt === b.vault.vaultSalt &&
@@ -57,6 +60,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
   const last = useRef(Date.now());
   const channel = useRef<BroadcastChannel | null>(null);
   const clear = useCallback(() => {
+    invalidateApiRequests();
     generation.current++;
     key.current = null;
     setEntries([]);
@@ -65,9 +69,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
   }, []);
   const lock = useCallback(() => {
     clear();
-    setNotice(
-      "Vault locked. Unsaved drafts and generated passwords were cleared.",
-    );
+    setNotice(lockNotice);
     channel.current?.postMessage("lock");
   }, [clear]);
   const expire = useCallback(() => {
@@ -76,7 +78,12 @@ export function VaultProvider({ children }: { children: ReactNode }) {
     setNotice("Session expired. Please log in.");
   }, [clear]);
   const load = useCallback(
-    async (k: CryptoKey, expected: number, userId: string) => {
+    async (
+      k: CryptoKey,
+      expected: number,
+      userId: string,
+      isCurrent: () => boolean = () => true,
+    ) => {
       const { items } = await api<{ items: StoredItem[] }>("/vault/items", {
         expectedUserId: userId,
       });
@@ -89,16 +96,24 @@ export function VaultProvider({ children }: { children: ReactNode }) {
           }
         }),
       );
-      if (generation.current === expected) setEntries(decrypted);
+      if (generation.current === expected && isCurrent()) setEntries(decrypted);
     },
     [],
   );
   const open = useCallback(
-    async (who: Identity, k: CryptoKey, expected: number, announce = false) => {
+    async (
+      who: Identity,
+      k: CryptoKey,
+      expected: number,
+      announce = false,
+      isCurrent: () => boolean = () => true,
+    ) => {
+      if (generation.current !== expected || !isCurrent()) return;
       if (announce) channel.current?.postMessage("lock");
       await verifyKey(k, who.vault.verifier);
-      await load(k, expected, who.user.id);
-      if (generation.current !== expected) return;
+      if (generation.current !== expected || !isCurrent()) return;
+      await load(k, expected, who.user.id, isCurrent);
+      if (generation.current !== expected || !isCurrent()) return;
       setIdentity(who);
       key.current = k;
       setUnlocked(true);
@@ -107,11 +122,14 @@ export function VaultProvider({ children }: { children: ReactNode }) {
     },
     [load],
   );
-  const unlock = async (password: string) => {
+  const unlock = async (
+    password: string,
+    isCurrent: () => boolean = () => true,
+  ) => {
     if (!identity) return;
     const expected = generation.current;
     const who = await api<Identity>("/auth/me");
-    if (generation.current !== expected) return;
+    if (generation.current !== expected || !isCurrent()) return;
     if (!sameVault(identity, who)) {
       clear();
       setIdentity(who);
@@ -121,7 +139,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
     if (who.vault.protocolVersion !== 1 || who.vault.kdfIterations !== 600000)
       throw new Error("Unsupported vault protocol.");
     const k = await vaultKey(password, who.vault.vaultSalt);
-    await open(who, k, expected);
+    await open(who, k, expected, false, isCurrent);
   };
   const refresh = async () => {
     if (key.current && identity)
@@ -177,7 +195,10 @@ export function VaultProvider({ children }: { children: ReactNode }) {
     const bc = new BroadcastChannel("securevault-lifecycle");
     channel.current = bc;
     bc.onmessage = (e) => {
-      if (e.data === "lock") clear();
+      if (e.data === "lock") {
+        clear();
+        setNotice(lockNotice);
+      }
       if (e.data === "logout") {
         clear();
         setIdentity(null);
@@ -186,6 +207,9 @@ export function VaultProvider({ children }: { children: ReactNode }) {
     window.addEventListener("session-expired", expire);
     return () => {
       active = false;
+      invalidateApiRequests();
+      generation.current++;
+      key.current = null;
       bc.close();
       window.removeEventListener("session-expired", expire);
     };

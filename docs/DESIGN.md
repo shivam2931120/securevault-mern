@@ -7,3 +7,5 @@ The job remains finding, opening and editing credentials. Add entry is the prima
 States: progress and disabled submit while loading; distinct empty/no-match views; retained unlocked draft on failure/conflict; isolated unreadable items; success announcements; locked/authenticated layouts. Existing browser scenarios exercise these states. Refresh screenshots and evidence after the visual update.
 
 Entry creation opens a native modal over the existing vault without route navigation. Keep the title and Save/Cancel footer visible while the form scrolls. Successful save closes and refreshes the list; Cancel, close and Escape discard the draft and restore focus. Failed saves retain the draft. Lock unmounts the dialog and clears its state.
+
+Pending saves and recovery disable native fieldsets around entry/generator controls; no extra permanent copy is added. Lock moves focus directly to the unlock password input and shows the draft-discard explanation in both local and peer tabs.

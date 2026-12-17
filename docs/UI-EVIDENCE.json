@@ -6,11 +6,11 @@
   ],
   "accessibility": {
     "status": "pass",
-    "evidence": "Terminal update: axe WCAG2 A/AA scans passed on empty/populated desktop vault and desktop/mobile login. Keyboard entry creation and login Tab order checked. High-contrast text, explicit labels, visible focus, native deletion confirmation and reduced-motion CSS retained. Add-entry modal passes axe WCAG2 A/AA, initial title focus, native modal background isolation, Escape dismissal and opener focus restoration."
+    "evidence": "Terminal update: axe WCAG2 A/AA scans passed on empty/populated desktop vault and desktop/mobile login. Keyboard entry creation and login Tab order checked. High-contrast text, explicit labels, visible focus, native deletion confirmation and reduced-motion CSS retained. Add-entry modal passes axe WCAG2 A/AA, initial title focus, native modal background isolation, Escape dismissal and opener focus restoration. Third-review regressions verify password-field focus after local/peer lock, peer discard notice, disabled entry/generator fields while saving and safe recovery navigation. Existing modal axe checks still pass with fieldset groups."
   },
   "responsive": {
     "status": "pass",
-    "evidence": "Updated terminal screenshots inspected at 1440x900 and 360x800. Vault and login DOM width does not exceed viewport. Mobile labels and long values wrap; secondary text increased for readability."
+    "evidence": "Updated terminal screenshots inspected at 1440x900 and 360x800. Vault and login DOM width does not exceed viewport. Mobile labels and long values wrap; secondary text increased for readability. Saving-state desktop/mobile captures were independently inspected; the fixed footer stays within the narrow viewport while body content scrolls."
   },
   "contentStates": {
     "loading": {
@@ -63,6 +63,16 @@
       "viewport": "360x800",
       "artifact": "screenshots/add-entry-mobile.png",
       "observation": "Dialog fits narrow viewport with visible actions and no horizontal overflow."
+    },
+    {
+      "viewport": "1440x900",
+      "artifact": "screenshots/entry-saving-desktop.png",
+      "observation": "Pending save keeps the terminal modal open and blocks entry/generator controls, with persistent saving/cancel footer."
+    },
+    {
+      "viewport": "360x800",
+      "artifact": "screenshots/entry-saving-mobile.png",
+      "observation": "Pending modal remains within the mobile viewport with readable generator content, scrollable body and visible saving footer."
     }
   ]
 }

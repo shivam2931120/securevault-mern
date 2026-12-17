@@ -312,6 +312,15 @@ test("T-11 lock during delayed refresh, cross-tab lock, idle deadline, draft cle
   await expect(
     other.getByRole("heading", { name: "Unlock your vault" }),
   ).toBeVisible();
+  await expect(
+    page.getByLabel("Master password", { exact: true }),
+  ).toBeFocused();
+  await expect(
+    other.getByText(
+      "Vault locked. Unsaved drafts and generated passwords were cleared.",
+      { exact: true },
+    ),
+  ).toBeVisible();
   await page.unroute("**/api/vault/items");
   await unlock(page);
   await expect(
@@ -326,6 +335,15 @@ test("T-11 lock during delayed refresh, cross-tab lock, idle deadline, draft cle
   await other.getByRole("button", { name: "Lock vault" }).click();
   await expect(
     page.getByRole("heading", { name: "Unlock your vault" }),
+  ).toBeVisible();
+  await expect(
+    page.getByLabel("Master password", { exact: true }),
+  ).toBeFocused();
+  await expect(
+    page.getByText(
+      "Vault locked. Unsaved drafts and generated passwords were cleared.",
+      { exact: true },
+    ),
   ).toBeVisible();
   await unlock(page);
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -646,4 +664,241 @@ test("registration errors identify and describe the invalid field", async ({
   const confirm = page.getByLabel("Confirm master password");
   await expect(confirm).toHaveAttribute("aria-invalid", "true");
   await expect(confirm).toHaveAccessibleDescription("Passwords must match.");
+});
+
+test("a late protected 401 cannot expire a newer authenticated vault", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await register(page);
+  const email = (
+    await (await page.context().request.get("/api/auth/me")).json()
+  ).data.user.email;
+  let release!: () => void, started!: () => void;
+  const pending = new Promise<void>((r) => {
+    release = r;
+  });
+  const seen = new Promise<void>((r) => {
+    started = r;
+  });
+  let delayed = false;
+  await page.route("**/api/auth/me", async (route) => {
+    if (delayed) return route.continue();
+    delayed = true;
+    started();
+    await pending;
+    await route.fulfill({
+      status: 401,
+      contentType: "application/json",
+      body: JSON.stringify({
+        error: { code: "UNAUTHENTICATED", message: "Old session expired." },
+      }),
+    });
+  });
+  await page.clock.fastForward(30001);
+  await seen;
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Sign in", exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("Email address").fill(email);
+  await page.getByLabel("Master password", { exact: true }).fill(master);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "All entries" }),
+  ).toBeVisible();
+  const stale = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/api/auth/me") && response.status() === 401,
+  );
+  release();
+  await (await stale).finished();
+  await page.clock.runFor(50);
+  await expect(
+    page.getByRole("heading", { name: "All entries" }),
+  ).toBeVisible();
+  expect((await page.context().request.get("/api/auth/me")).status()).toBe(200);
+});
+
+test("entry fields and generator controls stay disabled until a pending save finishes", async ({
+  page,
+}) => {
+  await register(page);
+  await page.getByRole("button", { name: "Add entry", exact: true }).click();
+  await page.getByLabel("Title", { exact: true }).fill("Pending snapshot");
+  await page.getByLabel("Password", { exact: true }).fill(secret);
+  await page
+    .getByRole("button", { name: "Generate a password", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Generate password", exact: true })
+    .click();
+  let release!: () => void, started!: () => void;
+  const pending = new Promise<void>((r) => {
+    release = r;
+  });
+  const seen = new Promise<void>((r) => {
+    started = r;
+  });
+  await page.route("**/api/vault/items", async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    started();
+    await pending;
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Save entry", exact: true }).click();
+  await seen;
+  for (const label of [
+    "Title",
+    "Password",
+    "Username",
+    "Website URL",
+    "Add to favourites",
+  ])
+    await expect(page.getByLabel(label, { exact: true })).toBeDisabled();
+  await expect(page.getByLabel("Tags")).toBeDisabled();
+  await expect(
+    page.getByRole("combobox", { name: "Entry type", exact: true }),
+  ).toBeDisabled();
+  await expect(page.getByRole("slider")).toBeDisabled();
+  for (const name of [
+    "Generate password",
+    "Insert into password",
+    "Copy generated password",
+    "Cancel",
+    "Close dialog",
+  ])
+    await expect(
+      page.getByRole("button", { name, exact: true }),
+    ).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.screenshot({ path: "docs/screenshots/entry-saving-desktop.png" });
+  await page.setViewportSize({ width: 360, height: 800 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.screenshot({ path: "docs/screenshots/entry-saving-mobile.png" });
+  release();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(
+    page.locator(".entry-row").filter({ hasText: "Pending snapshot" }),
+  ).toBeVisible();
+});
+
+for (const transition of ["lock", "navigate"] as const)
+  test(`recovery refresh cannot navigate after ${transition}`, async ({
+    page,
+  }) => {
+    await register(page);
+    await createPassword(page);
+    await page.getByRole("link", { name: "Edit entry" }).click();
+    await page
+      .getByLabel("Title", { exact: true })
+      .fill("Conflicting recovery draft");
+    await page.route("**/api/vault/items/*", (route) =>
+      route.request().method() === "PATCH"
+        ? route.fulfill({
+            status: 409,
+            contentType: "application/json",
+            body: JSON.stringify({
+              error: {
+                code: "ENTRY_CONFLICT",
+                message: "Entry changed. Reload before retrying.",
+              },
+            }),
+          })
+        : route.continue(),
+    );
+    await page.getByRole("button", { name: "Save entry", exact: true }).click();
+    await expect(page.getByRole("alert")).toContainText("Entry changed");
+    let release!: () => void, started!: () => void;
+    const pending = new Promise<void>((r) => {
+      release = r;
+    });
+    const seen = new Promise<void>((r) => {
+      started = r;
+    });
+    await page.route("**/api/vault/items", async (route) => {
+      started();
+      await pending;
+      await route.continue();
+    });
+    page.once("dialog", (dialog) => dialog.accept());
+    await page
+      .getByRole("button", { name: "Reload latest and discard draft" })
+      .click();
+    await seen;
+    if (transition === "lock") {
+      await page.getByRole("button", { name: "Lock vault" }).click();
+      await expect(
+        page.getByLabel("Master password", { exact: true }),
+      ).toBeFocused();
+    } else
+      await page
+        .getByRole("link", { name: "Password generator", exact: true })
+        .click();
+    const expectedUrl = page.url();
+    const loaded = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/vault/items") &&
+        response.status() === 200,
+    );
+    release();
+    await (await loaded).finished();
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => requestAnimationFrame(() => resolve())),
+    );
+    await expect(page).toHaveURL(expectedUrl);
+  });
+
+test("an abandoned login cannot open a vault after switching authentication forms", async ({
+  page,
+}) => {
+  await register(page);
+  const email = (
+    await (await page.context().request.get("/api/auth/me")).json()
+  ).data.user.email;
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Sign in", exact: true }),
+  ).toBeVisible();
+  let release!: () => void, started!: () => void;
+  const pending = new Promise<void>((r) => {
+    release = r;
+  });
+  const seen = new Promise<void>((r) => {
+    started = r;
+  });
+  await page.route("**/api/auth/login", async (route) => {
+    started();
+    await pending;
+    await route.continue();
+  });
+  await page.getByLabel("Email address").fill(email);
+  await page.getByLabel("Master password", { exact: true }).fill(master);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await seen;
+  await page.getByRole("link", { name: "Create an account" }).click();
+  const completed = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/api/auth/login") && response.status() === 200,
+  );
+  release();
+  await (await completed).finished();
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => requestAnimationFrame(() => resolve())),
+  );
+  await expect(page).toHaveURL(/\/register$/);
+  await expect(
+    page.getByRole("heading", { name: "Create your vault" }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "All entries" })).toHaveCount(
+    0,
+  );
 });
