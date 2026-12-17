@@ -2,6 +2,8 @@
 
 A focused password and secure-notes vault built with MongoDB, Express, React and Node. Entries are encrypted in the browser before transmission. This is an educational assessment demonstration; use synthetic credentials. There is no recovery for a lost master password.
 
+[Public repository](https://github.com/shivam2931120/securevault-mern)
+
 **Assessment status:** implementation and local evidence are available; actual Code0 activities and submission remain **Pending**. Live hosting requires a destination/account. See [submission checklist](docs/SUBMISSION-CHECKLIST.md).
 
 ## Features

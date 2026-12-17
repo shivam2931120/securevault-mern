@@ -26,8 +26,8 @@ Statuses apply to evidenced behavior, not assessment submission. Final test comm
 | Maintainable architecture | Implemented | Shared strict types, auth/vault routers, small client modules, formatted source |
 | All nine README topics | Implemented | README includes each topic; actual Code0 section visibly Pending |
 | Automated/manual demonstration | Implemented | Test commands and actual synthetic screenshots |
-| Public GitHub repository | Planned | Publish fresh repository and verify anonymous access |
-| Actual successful CI | Planned | Await hosted workflow execution after publication |
+| Public GitHub repository | Verified | https://github.com/shivam2931120/securevault-mern — PUBLIC metadata and anonymous HTTP 200 |
+| Actual successful CI | Verified | GitHub Actions run 50133114069 passed install, lint, types, 17 tests, build, 5 E2E scenarios and production smoke |
 | 3–5 actual Code0 activities | Blocked | No activity records provided; run checkpoints in VS Code and save evidence |
 | Independent understanding | Blocked | Walkthrough/reference answers prepared; Shivam must review and explain |
 | Live deployment | Blocked | Local HTTPS production smoke available; target account/domain not provided |

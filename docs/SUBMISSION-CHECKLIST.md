@@ -7,9 +7,9 @@ The implementation is not the entire assessment. Do not submit this checklist as
 - [x] Strict validation, cookie sessions, ownership and revision checks.
 - [x] Core automated tests and running synthetic screenshots created.
 - [x] Required README topics, API, security, walkthrough and provenance documented.
-- [ ] Final verification after last changes recorded in TEST-REPORT.
-- [ ] Public repository created and anonymous access verified.
-- [ ] GitHub Actions run completed successfully (workflow file alone is insufficient).
+- [x] Final local verification recorded in TEST-REPORT.
+- [x] Public repository created and anonymous access verified: https://github.com/shivam2931120/securevault-mern
+- [x] GitHub Actions run 50133114069 completed successfully; test-isolation follow-up also verified locally.
 - [ ] 3–5 real Code0 activities with prompts, assistance, independent verification, outcomes and evidence.
 - [ ] Shivam reviews source and answers explain-back questions independently.
 - [ ] Optional live host/account/domain supplied and HTTPS deployment verified.

@@ -9,21 +9,24 @@ Date: 18 December 2026 (Asia/Kolkata). Linux workstation; Node 24.24.0; MongoDB 
 | npm ci | Passed, fresh lockfile reinstall; 487 packages audited |
 | npm run lint | Passed |
 | npm run typecheck | Passed, strict client/server/shared/TypeScript tests |
-| npm test | 17 passed in 4 files, including real MongoDB API tests; 6.75 seconds on final rehearsal |
+| npm test | 17 passed in 4 files, including real MongoDB API tests; 11.70 seconds on the final local rerun |
 | npm run build | Passed; built React assets plus server/shared JavaScript |
-| npm run test:e2e | 5 passed, 28.1 seconds on final rehearsal; production KDF settings |
+| npm run test:e2e | 5 passed, 28.5 seconds on the final local rerun; production KDF settings |
 | npm run smoke | Passed: real production Node process, local HTTPS proxy/certificate, deep SPA route, CSP, secure cookie, actual API process restart, persisted account/item, locked restore/unlock and logout |
+| npm run db:down / npm run db:up | Passed, existing named volume preserved |
+| npm start | Passed with production environment overrides; readiness and deep route checked |
+| npm run dev | Passed, proxy readiness 200; advertised localhost origin matches APP_ORIGIN |
 | npm audit | 0 known vulnerabilities at execution time |
 | Docker build | Passed; non-root runtime image securevault-mern:local |
 | Docker runtime | Readiness 200, deep SPA route 200 HTML, unknown API 404 JSON |
 | Production compose config | Validated; isolated compose app authenticated to initialized MongoDB using readWrite application credentials |
 | UI evidence checker | Passed structural evidence check; screenshots independently viewed |
 
-The final rehearsal ran npm ci → lint → typecheck → tests → build → E2E → smoke → audit in sequence. Initial failures were fixed; written tests alone are not counted as passes. Build emits harmless upstream Zod Rollup annotation warnings; no browser runtime/CSP error was observed in production smoke. npm emits install-script review notices for Argon2/esbuild; the actual native/hash and build paths executed successfully.
+A fresh-install rehearsal ran npm ci → lint → typecheck → tests → build → E2E → smoke → audit in sequence. After selector and per-run test-isolation changes, lint, typecheck, all 17 tests, all 5 E2E scenarios, and production smoke were rerun successfully. The corrected happy path also passed three consecutive runs. Initial failures were fixed; written tests alone are not counted as passes. Build emits harmless upstream Zod Rollup annotation warnings; no browser runtime/CSP error was observed in production smoke. npm emits install-script review notices for Argon2/esbuild; the actual native/hash and build paths executed successfully.
 
 ## Observed behaviors
 
-- API tests use actual MongoDB collections, not a Map. Cleanup refuses non-test database names. Personal `securevault` is never dropped or reset.
+- API tests use actual MongoDB collections, not a Map. API, E2E and smoke databases now include per-run identifiers and a _test suffix. Explicit API/E2E URI overrides refuse names outside the SecureVault test namespace. Cleanup refuses non-test database names. Personal `securevault` is never dropped or reset.
 - Two-user attacks return 404 for read/update/delete and reveal no foreign item metadata. Caller ownership fields fail validation. Concurrent updates produce one 200 and one 409. Stale deletion also conflicts.
 - Password/note encryption round trips; wrong keys, altered tags/IVs and mismatched UUID AAD fail. Distinct derivations, nonextractable key and fresh IV assertions pass. Stored-response metadata regression is covered.
 - Browser workflows register, create both types, generate/insert/save, reveal/hide, test clipboard denial, edit, search excluding password values, filter type/favourites, cancel/accept deletion, reload/unlock and logout/login.
@@ -43,3 +46,10 @@ Browser tests caught strict envelope validation rejecting legitimate revision/ti
 ## External evidence and limits
 
 GitHub publication and hosted CI status are recorded after remote execution below; until recorded, no successful CI claim is made. No remote host/domain was provided, so there is no live public application URL. Local self-signed HTTPS is test infrastructure only. Code0 activity, independent human explain-back, deadline/receipt timestamp, submission destination and submission are pending. See CODE0-ACTIVITY-LOG.md and SUBMISSION-CHECKLIST.md.
+
+
+## Additional measurements and remote checks
+
+On this workstation, single synthetic benchmark samples were Argon2id **64 ms**, browser PBKDF2 authentication derivation **293 ms**, and vault-key derivation **256 ms**. These are observations under current load, not portable performance guarantees or a reason to lower the specified parameters.
+
+Public repository: https://github.com/shivam2931120/securevault-mern (PUBLIC metadata and anonymous HTTP 200 verified). Initial hosted runs passed install/lint/types/API tests/build but exposed a browser locator race: a partial Entry type label matched the previous page's filter before navigation committed. The test now selects the form by its exact accessible combobox name, which also avoids wrapped-label option text. No timeout sleeps or weakened application guards were added. The corrected source passed hosted CI: https://github.com/shivam2931120/securevault-mern/actions/runs/50133114069 (commit 8a32d47), including all 17 unit/component/API tests, all 5 E2E scenarios and the production HTTPS restart smoke. Subsequent test-isolation changes passed the complete local suite and trigger a fresh hosted verification on push.
