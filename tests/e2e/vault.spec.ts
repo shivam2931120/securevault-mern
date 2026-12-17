@@ -86,7 +86,7 @@ test("T-10/12/13 full workflow, ciphertext inspection, storage, screenshots", as
     .first()
     .click();
   await page.getByRole("link", { name: "Add entry", exact: true }).click();
-  await page.getByLabel("Entry type").selectOption("note");
+  await page.getByLabel("Entry type", { exact: true }).selectOption("note");
   await page.getByLabel("Title", { exact: true }).fill("Project field notes");
   await page
     .getByLabel("Note", { exact: true })
