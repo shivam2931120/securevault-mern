@@ -34,3 +34,5 @@ Regression checks cover delayed old-session 401 after a new login, pending-save 
 ## Pending personal verification
 
 Shivam should run `npm test` and `npm run test:e2e`, review their actual results and the cited lifecycle guards, and supply the output. Existing screenshots cover activities 1 and 2, not this new follow-up. This third actual review is evidenced; its independent user verification and personal explain-back remain Pending.
+
+The user's first attempted verification failed because local MongoDB was stopped (ECONNREFUSED on 127.0.0.1:27017); no passing activity-3 verification is inferred. Codex restored the existing container/volume, made db:up wait for health, and independently observed 21 passing tests afterward. The user should rerun `npm run db:up && npm test && npm run test:e2e`.

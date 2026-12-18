@@ -42,6 +42,7 @@ Independent check in the repository terminal:
 
 ```sh
 export PATH=/home/shivam/.local/node24/bin:$PATH
+npm run db:up
 npm test -- tests/api.test.ts
 ```
 
@@ -55,6 +56,7 @@ Stop any local dev server using ports 4000/5173, then independently run:
 
 ```sh
 export PATH=/home/shivam/.local/node24/bin:$PATH
+npm run db:up
 npm run test:e2e
 ```
 

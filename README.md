@@ -40,11 +40,12 @@ npm run db:up
 npm run dev
 ```
 
-Open **http://localhost:5173**. Vite proxies `/api` to port 4000. Wait for MongoDB readiness; no mock fallback exists. `.env` lives at the project root. It contains NODE_ENV, PORT, MONGODB_URI, APP_ORIGIN and SESSION_TTL_HOURS=8. Browser configuration never receives the Mongo URI. `npm run db:down` stops MongoDB while preserving its named volume; do not delete volumes to fix connection issues. See [manual MongoDB, Atlas, and deployment instructions](docs/DEPLOYMENT.md).
+Open **http://localhost:5173**. Vite proxies `/api` to port 4000. `npm run db:up` waits for MongoDB health before returning; no mock fallback exists. `.env` lives at the project root. It contains NODE_ENV, PORT, MONGODB_URI, APP_ORIGIN and SESSION_TTL_HOURS=8. Browser configuration never receives the Mongo URI. `npm run db:down` stops MongoDB while preserving its named volume; do not delete volumes to fix connection issues. See [manual MongoDB, Atlas, and deployment instructions](docs/DEPLOYMENT.md).
 
 ## Run and verify
 
 ```sh
+npm run db:up
 npm run lint
 npm run typecheck
 npm test

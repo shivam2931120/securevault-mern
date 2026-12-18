@@ -150,3 +150,9 @@ Final local commands: lint/typecheck pass; all 21 unit/component/API tests pass 
 These executions are independent Codex follow-up, not CodeZero or Shivam execution. Third-activity personal verification, explain-back and submission remain Pending. Clipboard contents, physical memory erasure, already-sent writes and polling intervals retain the documented limitations.
 
 Third-review source commit `a6e5f8d` passed [GitHub Actions run 50160521581](https://github.com/shivam2931120/securevault-mern/actions/runs/50160521581): lint/typecheck, 21 tests, build, all 16 browser scenarios and production restart smoke. Vercel release `dpl_A75aTb7rLVNCgEAdyDt7gMBS1fsp` is Ready. The third review’s independent user verification is still Pending.
+
+## Activity 3 user verification — local MongoDB prerequisite
+
+Shivam supplied screenshots of a failed verification attempt: two Mongo-backed suites failed their setup with ECONNREFUSED 127.0.0.1:27017 (11 other tests passed / 10 skipped), and the browser test server could not start for the same reason. This is not recorded as a passing user verification. Inspection confirmed the existing mongo:8.0.16 container was stopped. It was started with its existing named volume; no data was reset.
+
+`npm run db:up` now uses `docker compose up -d --wait mongo`, so its health check completes before the next command. MongoDB became healthy, its ping returned 1, and Codex’s subsequent npm test passed all 21 tests (5.73 seconds). Test ports 4000/5173 were free. README and Code0 commands now include the database prerequisite. This restores the environment; activity 3 still awaits the user's successful rerun.
