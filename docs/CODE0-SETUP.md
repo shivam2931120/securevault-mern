@@ -24,9 +24,9 @@ This configures the official helper instead of disabling the sandbox. The user h
 4. In CodeZero **Files**, use **+** to add only `/home/shivam/securevault-mern`; wait for indexing. The command palette also offers **Code Zero: Add a Repository to Your Team's Graph** and **Code Zero: Show Indexing Status**. Do not add the whole home directory.
 5. Confirm the repository and provider appear. Installation alone does not complete a Code0 activity.
 
-## Complete three actual activities
+## Three actual activities — completed and evidenced
 
-Run these prompts separately in CodeZero. Review its response against the files, execute the corresponding checks, and fill the matching sections of [CODE0-ACTIVITY-LOG.md](CODE0-ACTIVITY-LOG.md). Save the actual response or a redacted screenshot in `docs/code0-evidence/`. Existing Codex test results are context, not evidence that you personally ran a Code0 review.
+These three activities have now been performed and user-verified; the prompts below are retained for reproducibility. See the completed records in the matching sections of [CODE0-ACTIVITY-LOG.md](CODE0-ACTIVITY-LOG.md). Save the actual response or a redacted screenshot in `docs/code0-evidence/`. Existing Codex test results are context, not evidence that you personally ran a Code0 review.
 
 ### 1. Architecture — log Activity 1
 

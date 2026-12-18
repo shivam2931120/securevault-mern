@@ -1,30 +1,35 @@
-# Submission draft — do not send yet
+# Submission draft — prepared, not sent
 
-The real repository is public. Code0 evidence, independent explain-back and the actual destination/deadline still need completion. No message has been sent. Replace the pending Code0 sentence with an accurate summary only after the activities occur.
+Implementation, executed verification and three actual Code0 activities with user test evidence are complete. Confirm personal explain-back, the original email receipt/deadline and actual submission destination before sending. No message or form has been submitted.
 
 ```text
 Subject: Software Developer Intern Assessment — Shivam — SecureVault MERN
 
 Dear Frigga Cloud Team,
 
+Please find my SecureVault MERN assessment submission:
+
 Public GitHub repository: https://github.com/shivam2931120/securevault-mern
 Live application: https://securevault-mern.vercel.app
 
 SecureVault is a browser-encrypted password and secure-notes application
 built with MongoDB, Express.js, React.js and Node.js. The README includes
-reproducible setup, architecture, real synthetic screenshots, test results,
+setup and run instructions, architecture, screenshots, test results,
 security limitations and an implementation walkthrough.
 
-The application idea and supplied specifications originated from my earlier
-SecureVault project. This assessment implementation is fresh source; no
-Next.js/mobile code or accounts were migrated.
+Verification includes 21 unit/component/API tests, 16 browser scenarios,
+and a production restart/persistence smoke check. The repository records
+three actual Code0 activities covering architecture, encrypted MongoDB
+CRUD, and React lock/modal behavior, including assistance received,
+follow-up changes, independent checks and outcomes.
 
-Development assistance: independent Codex implementation and executed checks
-are documented. Required Code0 activities are currently Pending and must be
-completed before this draft is used as a final assessment submission.
+The idea and supplied specifications originated from my earlier
+SecureVault project. This assessment implementation uses fresh source;
+no legacy Next.js/mobile code or accounts were migrated. Codex's separate
+implementation and verification role is disclosed in the README.
 
 Thank you for the opportunity.
 Shivam
 ```
 
-Vercel URL: https://securevault-mern.vercel.app — Atlas is connected; readiness, live CRUD/unlock/auth workflows and ciphertext storage inspection passed. Actual Code0 evidence and the other human submission gates still require completion. The README's real screenshots and local instructions are available. Verify the public URL without signing in and finish SUBMISSION-CHECKLIST before sending.
+Use the exact destination supplied by the assessment email. Its deadline is 72 hours after actual receipt, which has not yet been established here. Retain submission acknowledgement. The source and live URLs are real; do not replace missing recipient/deadline information with guesses.

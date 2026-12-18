@@ -14,7 +14,7 @@ Statuses apply to evidenced behavior, not assessment submission. Final test comm
 | P-08 | Mask/reveal, honest clipboard success/failure | Verified | Entries.tsx; Generator.tsx | E2E reveal/clipboard denial; resolved writes alone produce success in source |
 | P-09 | Auth, ownership, validation, errors and MongoDB | Verified | server/src; shared schemas | API suite with actual MongoDB; rate/body/origin/ownership checks |
 | P-10 | Responsive, accessible states and controls | Verified | styles.css; client features | Desktop/mobile captures; modal focus/dismissal/save; E2E failures/unreadable items, axe WCAG2 A/AA scans and keyboard Enter activation |
-| P-11 | Tests, CI, documentation and actual Code0 evidence | Blocked | tests; .github; docs | Tests exist/run; Code0 and submission remain Pending |
+| P-11 | Tests, CI, documentation and actual Code0 evidence | Verified | tests; .github; docs | CI/local checks and three actual Code0 activities with user verification; submission is a separate gate |
 | P-12 | Optional count summary; sorting deferred | Implemented | EntryList | Count visible; title/date sort not implemented |
 | P-13 | Optional themes/animation | Deferred | — | Deferred; static restrained interface |
 
@@ -24,11 +24,11 @@ Statuses apply to evidenced behavior, not assessment submission. Final test comm
 |---|---|---|
 | Real MERN workflow | Implemented | React → Express/Node → actual MongoDB, browser encryption |
 | Maintainable architecture | Implemented | Shared strict types, auth/vault routers, small client modules, formatted source |
-| All nine README topics | Implemented | README includes each topic; actual Code0 section visibly Pending |
+| All nine README topics | Verified | README includes actual three-activity assistance/verification/outcome table and evidence links |
 | Automated/manual demonstration | Implemented | Test commands and actual synthetic screenshots |
 | Public GitHub repository | Verified | https://github.com/shivam2931120/securevault-mern — PUBLIC metadata and anonymous HTTP 200 |
 | Actual successful CI | Verified | GitHub Actions run 50160521581 on a6e5f8d passed install, lint, types, 21 tests, build, 16 E2E scenarios and production smoke |
-| 3–5 actual Code0 activities | Blocked | Three actual reviews supplied; activity 3 user verification Pending; see CODE0-ACTIVITY-LOG |
+| 3–5 actual Code0 activities | Verified | Three actual reviews and user-executed verification supplied; see CODE0-ACTIVITY-LOG and evidence records |
 | Independent understanding | Blocked | Walkthrough/reference answers prepared; Shivam must review and explain |
 | Live deployment | Verified | https://securevault-mern.vercel.app — Atlas readiness 200, real browser password/note CRUD, reload/unlock, login/logout and encrypted Atlas record inspection passed |
 | Submission before receipt +72 hours | Blocked | Receipt timestamp and submission destination not supplied; no email sent |

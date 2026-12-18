@@ -1,6 +1,6 @@
 # Code0 activity log
 
-Status: Three actual CodeZero reviews supplied. Activities 1 and 2 include Shivam’s test verification; activity 3 verification and personal explain-back remain Pending. Codex follow-up work and checks are identified separately.
+Status: Three actual CodeZero activities completed with user-supplied review and independent test-verification evidence. Personal explain-back and submission remain separate Pending gates. Codex follow-up work and checks are identified separately.
 
 Setup: VS Code 1.151.0 / frigga.code0 2.3.4 installed. User screenshot confirms CodeZero opened with this repository and Codex selected. Ubuntu sandbox helper is now root-owned mode 4755; the prior launch blocker is resolved. Repository indexing state is not established by the supplied response.
 
@@ -50,7 +50,7 @@ Evidence: docs/code0-evidence/02-mongo-crud-review.md and user-pasted CodeZero r
 
 ## Activity 3 — React lock lifecycle and UX
 
-Status: Review performed; Shivam’s independent verification Pending
+Status: Completed — actual review and user-executed test verification evidenced
 
 Date/time: User supplied response 18 December 2026 (Asia/Kolkata); exact execution time unavailable.
 
@@ -64,9 +64,9 @@ Accepted/changed/rejected: Codex confirmed the five gaps and implemented focused
 
 Files: api.ts, VaultContext.tsx, Auth.tsx, EntryForm.tsx, Entries.tsx, styles.css; component/browser regressions and saving-state screenshots.
 
-Independent verification: Codex execution is documented separately in TEST-REPORT. Shivam’s new test results and personal explanation remain Pending; prior user screenshots are evidence only for their respective earlier runs.
+Independent verification: Shivam supplied a terminal screenshot of `npm run db:up && npm test && npm run test:e2e` reaching the browser suite and finishing with all 16 scenarios passed (45.3 seconds). The successful && chain establishes that database startup and npm test also exited successfully; the unit-test summary/count and duration are not visible in this screenshot and are not inferred as directly observed output. Codex’s own 21-test/16-scenario results remain separately recorded in TEST-REPORT.
 
-Outcome: Three actual reviews now evidenced; this final review’s independent user verification is still needed.
+Outcome: The third actual review led to lifecycle/editing/accessibility fixes, and Shivam independently reproduced the successful test chain. The minimum three Code0 activities are complete; personal explain-back and actual submission are separate remaining gates.
 
 Evidence: docs/code0-evidence/03-lock-ux-review.md and user-pasted CodeZero response in this conversation.
 

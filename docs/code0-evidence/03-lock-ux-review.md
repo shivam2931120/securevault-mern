@@ -31,8 +31,12 @@ Accepted all five gaps after source inspection:
 
 Regression checks cover delayed old-session 401 after a new login, pending-save control disabling, mobile/desktop rendering, lock focus/peer notice, recovery after lock/navigation and an abandoned login. API/component coverage also distinguishes stale 401 suppression from genuine current-session expiry. Follow-up source commit: `a6e5f8d`. Results are recorded in TEST-REPORT; these executions belong to Codex, not CodeZero or Shivam.
 
-## Pending personal verification
+## User-executed independent verification
 
-Shivam should run `npm test` and `npm run test:e2e`, review their actual results and the cited lifecycle guards, and supply the output. Existing screenshots cover activities 1 and 2, not this new follow-up. This third actual review is evidenced; its independent user verification and personal explain-back remain Pending.
+Shivam supplied a terminal screenshot of `npm run db:up && npm test && npm run test:e2e` finishing with **16 passed (45.3 seconds)** and returning to the shell prompt. The && chain establishes that Mongo startup and npm test exited successfully before the browser suite ran. The screenshot does not show the unit-test summary/count or duration, so this document does not present them as directly observed user output. Codex’s own 21-test result remains separately attributed in TEST-REPORT.
+
+The review and independent user verification complete activity 3. Three actual CodeZero activities now have evidence; personal explain-back and actual submission remain separate pending requirements.
 
 The user's first attempted verification failed because local MongoDB was stopped (ECONNREFUSED on 127.0.0.1:27017); no passing activity-3 verification is inferred. Codex restored the existing container/volume, made db:up wait for health, and independently observed 21 passing tests afterward. The user should rerun `npm run db:up && npm test && npm run test:e2e`.
+
+After the Mongo prerequisite was restored, the subsequent user screenshot confirms the successful chain described above; the earlier failed attempt remains part of the debugging history.

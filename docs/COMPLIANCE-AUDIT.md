@@ -1,6 +1,6 @@
 # Assignment, PRD and TRD audit
 
-Reviewed 18 December 2026 against all four original numbered inputs, current source and executed verification. The assessment contract is the assignment represented in the supplied PRD/master prompt; the original assessment message was not independently available in this checkout. Implementation is complete for P-01–P-10. Assessment completion still requires actual Code0 activities, independent explain-back and submission.
+Reviewed 18 December 2026 against all four original numbered inputs, current source and executed verification. The assessment contract is the assignment represented in the supplied PRD/master prompt; the original assessment message was not independently available in this checkout. Implementation is complete for P-01–P-10. Three actual Code0 activities now have user verification. Assessment completion still requires personal explain-back and submission.
 
 ## Approved changes to the original inputs
 
@@ -36,12 +36,12 @@ The original files in /home/shivam/SecureVault and root numbered copies remain h
 | TRD session/transport | Eight-hour independent expiry, SHA-256 hashes of 32-byte random tokens, production __Host Secure/HttpOnly/Strict cookie, no-store, same origin and CSP. |
 | TRD reproducibility | Pinned versions/lockfile, Node 24, Mongo 8.0.16 compose volume, startup/readiness failures, non-destructive db stop, isolated test DB checks, standalone build/start and Vercel adapter. |
 | T-01–T-16 | See REQUIREMENTS-TRACEABILITY and TEST-REPORT for commands, assertions and actual run results. |
-| Assignment documentation | Nine README topics present; API/security/provenance/setup/walkthrough/screenshots/limitations supplied. Code0 activity slots are Pending, not completed evidence. |
+| Assignment documentation | Nine README topics present; API/security/provenance/setup/walkthrough/screenshots/limitations supplied. Three actual Code0 activities include assistance, independent user verification and outcomes; optional additional activities are deferred. |
 | Public repository/deployment | Public GitHub source and verified HTTPS Vercel/Atlas deployment; direct CLI deploy works. Automatic Git deployment still requires repository permission. |
 
 ## Remaining assessment gates
 
-1. Complete 3–5 actual Code0 activities with assistance received, independent checks, outcomes and evidence. Installation alone is insufficient. User supplied three actual reviews on 18 December; activities 1 and 2 have user test verification, while activity 3 verification remains pending. See CODE0-ACTIVITY-LOG.
+1. Code0 gate complete: three actual activities now have user-supplied review and independent test verification. See CODE0-ACTIVITY-LOG.
 2. Review source and answer explain-back questions personally.
 3. Confirm the original assessment's actual receipt time and submission destination; submit within its deadline and retain acknowledgement. No email/form has been sent.
 

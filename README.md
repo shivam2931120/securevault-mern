@@ -4,7 +4,7 @@ A focused password and secure-notes vault built with MongoDB, Express, React and
 
 [Public repository](https://github.com/shivam2931120/securevault-mern)
 
-**Assessment status:** implementation and local evidence are available; three actual Code0 reviews are recorded; the third review’s independent verification, explain-back and submission remain **Pending**. [Vercel deployment](https://securevault-mern.vercel.app) is online and connected to MongoDB Atlas. Live registration, password/note CRUD, reload/unlock and logout/login have been verified. See [submission checklist](docs/SUBMISSION-CHECKLIST.md).
+**Assessment status:** implementation and local evidence are available; implementation, verification and three actual Code0 activities are complete; personal explain-back and submission remain **Pending**. [Vercel deployment](https://securevault-mern.vercel.app) is online and connected to MongoDB Atlas. Live registration, password/note CRUD, reload/unlock and logout/login have been verified. See [submission checklist](docs/SUBMISSION-CHECKLIST.md).
 
 ## Features
 
@@ -73,7 +73,15 @@ Demo: register → generate/insert/save a password → add a note → search/fil
 
 Codex independently implemented the application from the supplied PRD/TRD/master prompt. It used terminal checks, real MongoDB, browser tests and screenshots to validate generated code. Browser testing identified a real envelope-versus-response-metadata bug that unit tests initially missed; a regression assertion now covers stored responses. A dependency audit prompted upgrades to patched versions, including Mongoose 9. AI-generated claims were checked against execution rather than assumed correct.
 
-**Code0 usage: three actual reviews recorded.** Shivam supplied a CodeZero architecture/requirements review; its findings and the independently executed Codex follow-up are recorded in [activity 1 evidence](docs/code0-evidence/01-architecture-review.md). Shivam supplied his own passing 19-test and 11-scenario browser results. A second [MongoDB/CRUD review](docs/code0-evidence/02-mongo-crud-review.md) identified additional model-validation protection, implemented and checked separately by Codex. Shivam supplied his own passing 9-test API/Mongo verification, including the new model regression. A third [lock/modal UX review](docs/code0-evidence/03-lock-ux-review.md) identified lifecycle/error/focus/editing gaps, addressed and checked separately by Codex; its user verification and personal explain-back remain Pending. This Codex session alone is not evidence of Code0 usage. The assessment requires 3–5 actual activities through the VS Code extension, separately from editing in Zed. Prepared checkpoints are architecture mapping, encrypted MongoDB CRUD, authentication/ownership review, lock/UI behavior, and test/refactor review. No outcomes, dates, screenshots, provider, or versions have been fabricated. Follow the [Code0 setup and three review activities](docs/CODE0-SETUP.md), then complete the [activity log](docs/CODE0-ACTIVITY-LOG.md) with real assistance, independent verification and outcomes before submission.
+**Code0 usage: three actual activities completed with user verification.** CodeZero reviewed tracked source through its VS Code extension using Codex; implementation and follow-up checks performed separately by Codex are identified explicitly in the evidence.
+
+| Actual activity | Code0 assistance and outcome | Independent user verification |
+|---|---|---|
+| [Architecture/requirements](docs/code0-evidence/01-architecture-review.md) | Traced authentication/encryption/save flows; identified account-switch, retry, unlock-parameter and field-error gaps. Follow-up fixes were implemented and checked separately. | Screenshot: 19 tests and 11 browser scenarios passed. The observed initialization warning prompted another fix. |
+| [MongoDB/encrypted CRUD](docs/code0-evidence/02-mongo-crud-review.md) | Confirmed ownership/revisions/recovery; identified weaker document constraints. Shared-rule item validators and a direct-model regression were added. | Screenshot: all 9 API/Mongo tests passed, including the new model regression. |
+| [Lock/modal UX](docs/code0-evidence/03-lock-ux-review.md) | Found stale expiry, pending edits, focus, recovery navigation and peer-notice gaps. Lifecycle/field/focus guards and regressions were added. | Screenshot: `db:up && npm test && npm run test:e2e` succeeded; 16 browser scenarios passed in 45.3 seconds. |
+
+The [activity log](docs/CODE0-ACTIVITY-LOG.md) records actual prompts, assistance, accepted/changed suggestions, file/commit references, verification, results and evidence provenance. Original user screenshots/responses were supplied in this conversation; the repository retains accurate condensed records, not invented exports. Personal explain-back and actual submission are still required. No fourth activity is necessary to meet the minimum.
 
 ## Scope, provenance and limitations
 
