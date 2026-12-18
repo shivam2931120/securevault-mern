@@ -37,6 +37,6 @@ Shivam supplied a terminal screenshot of `npm run db:up && npm test && npm run t
 
 The review and independent user verification complete activity 3. Three actual CodeZero activities now have evidence; personal explain-back and actual submission remain separate pending requirements.
 
-The user's first attempted verification failed because local MongoDB was stopped (ECONNREFUSED on 127.0.0.1:27017); no passing activity-3 verification is inferred. Codex restored the existing container/volume, made db:up wait for health, and independently observed 21 passing tests afterward. The user should rerun `npm run db:up && npm test && npm run test:e2e`.
+The user's first attempted verification failed because local MongoDB was stopped (ECONNREFUSED on 127.0.0.1:27017); that failed attempt was not counted as passing verification. Codex restored the existing container/volume, made db:up wait for health, and independently observed 21 passing tests afterward. The user subsequently reran `npm run db:up && npm test && npm run test:e2e`, supplying the successful result described above.
 
 After the Mongo prerequisite was restored, the subsequent user screenshot confirms the successful chain described above; the earlier failed attempt remains part of the debugging history.
