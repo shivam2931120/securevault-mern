@@ -13,11 +13,13 @@ The terminal UI and Node API are deployed and connected to Atlas. API liveness a
 5. In Zed create the ignored local file `.env.production.local` at the repository root:
 
 ```dotenv
-MONGODB_URI=mongodb+srv://securevault_app:YOUR_ENCODED_PASSWORD@YOUR_CLUSTER.mongodb.net/securevault?retryWrites=true&w=majority
+MONGODB_URI="<paste your complete Atlas driver connection string here>"
 APP_ORIGIN=https://securevault-mern.vercel.app
 ```
 
 Do not paste that URI into chat, commit it, give it a VITE_ prefix, or use the example placeholders as real values. `.gitignore` and `.vercelignore` exclude private env files. The helper restricts the file to mode 600.
+
+The earlier documentation example used literal YOUR_ENCODED_PASSWORD/YOUR_CLUSTER placeholders. GitHub flagged that example as a possible URI credential; it was a false positive, not a production secret. The example above avoids embedding credential-shaped sample text.
 
 ## Apply the secret and deploy
 

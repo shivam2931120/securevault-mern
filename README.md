@@ -4,6 +4,8 @@ A focused password and secure-notes vault built with MongoDB, Express, React and
 
 [Public repository](https://github.com/shivam2931120/securevault-mern)
 
+[Final handoff and startup guide](docs/FINAL-HANDOFF.md) · [Prepared submission text](docs/SUBMISSION-DRAFT.md)
+
 **Assessment status:** implementation and local evidence are available; implementation, verification and three actual Code0 activities are complete; personal explain-back and submission remain **Pending**. [Vercel deployment](https://securevault-mern.vercel.app) is online and connected to MongoDB Atlas. Live registration, password/note CRUD, reload/unlock and logout/login have been verified. See [submission checklist](docs/SUBMISSION-CHECKLIST.md).
 
 ## Features

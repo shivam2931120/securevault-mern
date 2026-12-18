@@ -67,7 +67,9 @@ Lock increments generation, drops the key/cache and unmounts sensitive screens. 
 
 Start MongoDB, then run npm run lint, npm run typecheck, npm test, npm run build, npm run test:e2e, npm run smoke. Install Chromium first. See TEST-REPORT for actual outcomes. API tests refuse non-test database names and operate on actual Mongoose collections. A 404 ownership assertion also verifies that the owner can still retrieve its unmodified record. Concurrent update tests require exactly one success and one conflict. Browser tests inspect API payloads/database records and browser storage using synthetic markers; observations do not prove every security property.
 
-## Explain back before submission
+## Reference answers for source review
+
+These answers support personal review; they are not evidence that Shivam has independently demonstrated understanding.
 
 - **Why two salts?** Authentication and encryption are independent derivations; the transmitted login secret is never used as the AES key.
 - **What does the server know?** Email, salts, credential hash, session/owner metadata, UUIDs, sizes, ciphertext, IVs, revisions, timestamps; not intended plaintext or master passwords.
@@ -77,7 +79,10 @@ Start MongoDB, then run npm run lint, npm run typecheck, npm test, npm run build
 - **Can a reload unlock?** No. Cookies restore server identity, while the key exists only in memory and is lost on reload.
 - **Why doesn't late refresh restore secrets?** The generation captured before the request no longer matches after lock.
 - **Why no clipboard auto-clear promise?** Permissions and subsequent user copying make reliable clearing unsafe to guarantee.
-- **What did Code0 contribute?** Pending actual activity; do not attribute independent Codex implementation to Code0.
+- **What did Code0 contribute?** Three actual read-only reviews identified account/key mismatch and lost-create recovery issues, weaker model validation, and lock/modal async and focus gaps. Codex implemented the follow-up changes outside Code0; automated checks and Shivam's own terminal runs verified them. See [the activity log](CODE0-ACTIVITY-LOG.md).
+- **Why can an old 401 no longer close a new vault?** Each request captures the API lifecycle counter. Authentication, locking and relevant cleanup invalidate it; only a protected 401 from the current lifecycle can dispatch session expiry. Vault generation and mounted-form checks separately guard data publication and navigation.
+- **Why disable fields during Save?** Encryption captures one draft. Disabling fields and generator controls until completion prevents later edits from being silently discarded when that captured save succeeds and closes the form.
+- **What happens if creation commits but its response is lost?** An unchanged retry retains its UUID and encrypted envelope. After POST returns 409, an owner-scoped GET must match IV, ciphertext and version exactly before local decryption/acceptance. This recovery state lasts only while the form remains mounted.
 - **What remains insecure?** Compromised JavaScript/browser, weak-password offline guessing, credential/session replay, enumeration and standalone single-process rate limits (Vercel uses shared counters); see SECURITY.
 
 Entry creation uses `NewEntryDialog.tsx` and the shared `EntryForm.tsx`; `Entries.tsx` keeps list filters mounted beneath the dialog. Native showModal provides background isolation, with initial title focus and opener restoration. The legacy `/vault/new` URL redirects to the list; editing retains its existing route.
