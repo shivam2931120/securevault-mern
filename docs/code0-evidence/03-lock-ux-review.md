@@ -29,7 +29,7 @@ Accepted all five gaps after source inspection:
 - Locked Auth focuses the password field on mount. Both local and received lock paths show the same discard notice without broadcast loops.
 - Recovery navigation and detail/delete continuations check mounted state and generation. Follow-up inspection found the related case of leaving login during a pending response; auth/open/load now also check the originating form remains current before publishing plaintext or navigating.
 
-Regression checks cover delayed old-session 401 after a new login, pending-save control disabling, mobile/desktop rendering, lock focus/peer notice, recovery after lock/navigation and an abandoned login. API/component coverage also distinguishes stale 401 suppression from genuine current-session expiry. Results/commits are recorded in TEST-REPORT; these executions belong to Codex, not CodeZero or Shivam.
+Regression checks cover delayed old-session 401 after a new login, pending-save control disabling, mobile/desktop rendering, lock focus/peer notice, recovery after lock/navigation and an abandoned login. API/component coverage also distinguishes stale 401 suppression from genuine current-session expiry. Follow-up source commit: `a6e5f8d`. Results are recorded in TEST-REPORT; these executions belong to Codex, not CodeZero or Shivam.
 
 ## Pending personal verification
 
