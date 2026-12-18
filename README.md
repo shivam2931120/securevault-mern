@@ -6,7 +6,7 @@ A focused password and secure-notes vault built with MongoDB, Express, React and
 
 [Final handoff and startup guide](docs/FINAL-HANDOFF.md) · [Prepared submission text](docs/SUBMISSION-DRAFT.md)
 
-**Assessment status:** implementation and local evidence are available; implementation, verification and three actual Code0 activities are complete; personal explain-back and submission remain **Pending**. [Vercel deployment](https://securevault-mern.vercel.app) is online and connected to MongoDB Atlas. Live registration, password/note CRUD, reload/unlock and logout/login have been verified. See [submission checklist](docs/SUBMISSION-CHECKLIST.md).
+**Assessment status:** implementation and local evidence are available; implementation, verification and three actual Code0 activities are complete; submission was sent on 18 December 2026; recipient acknowledgement and personal explain-back remain **Pending**. [Vercel deployment](https://securevault-mern.vercel.app) is online and connected to MongoDB Atlas. Live registration, password/note CRUD, reload/unlock and logout/login have been verified. See [submission checklist](docs/SUBMISSION-CHECKLIST.md).
 
 ## Features
 
@@ -83,7 +83,7 @@ Codex independently implemented the application from the supplied PRD/TRD/master
 | [MongoDB/encrypted CRUD](docs/code0-evidence/02-mongo-crud-review.md) | Confirmed ownership/revisions/recovery; identified weaker document constraints. Shared-rule item validators and a direct-model regression were added. | Screenshot: all 9 API/Mongo tests passed, including the new model regression. |
 | [Lock/modal UX](docs/code0-evidence/03-lock-ux-review.md) | Found stale expiry, pending edits, focus, recovery navigation and peer-notice gaps. Lifecycle/field/focus guards and regressions were added. | Screenshot: `db:up && npm test && npm run test:e2e` succeeded; 16 browser scenarios passed in 45.3 seconds. |
 
-The [activity log](docs/CODE0-ACTIVITY-LOG.md) records actual prompts, assistance, accepted/changed suggestions, file/commit references, verification, results and evidence provenance. Original user screenshots/responses were supplied in this conversation; the repository retains accurate condensed records, not invented exports. Personal explain-back and actual submission are still required. No fourth activity is necessary to meet the minimum.
+The [activity log](docs/CODE0-ACTIVITY-LOG.md) records actual prompts, assistance, accepted/changed suggestions, file/commit references, verification, results and evidence provenance. Original user screenshots/responses were supplied in this conversation; the repository retains accurate condensed records, not invented exports. The submission was sent on 18 December 2026; recipient acknowledgement and personal explain-back remain separate. No fourth activity is necessary to meet the minimum.
 
 ## Scope, provenance and limitations
 

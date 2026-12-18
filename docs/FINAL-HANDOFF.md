@@ -1,6 +1,6 @@
 # SecureVault handoff
 
-Implementation, deployment, automated verification and three actual Code0 activities are complete. The assessment has not been submitted; its actual submission address/form and receipt-based deadline were not found in the connected mail searches. The recruitment announcement is not an assessment submission instruction. Personal source understanding has not been independently observed.
+Implementation, deployment, automated verification and three actual Code0 activities are complete. Shivam subsequently supplied career@frigga.cloud and explicitly authorized sending. The assessment email was sent on 18 December 2026 at 15:22:47 UTC (20:52:47 IST), and the sent copy was independently verified in Outlook. Recipient acknowledgement and the original receipt-based deadline remain unverified. Personal source understanding has not been independently observed.
 
 ## Deliverables
 
@@ -9,7 +9,7 @@ Implementation, deployment, automated verification and three actual Code0 activi
 - [Passing CI](https://github.com/shivam2931120/securevault-mern/actions/runs/50160521581), functional source a6e5f8d: lint, types, 21 tests, production build, 16 browser scenarios and production restart/persistence smoke.
 - [Three completed Code0 activities](CODE0-ACTIVITY-LOG.md), with actual reviews, assistance disclosure and independent user verification.
 - [Test evidence and limitations](TEST-REPORT.md), [screenshots](screenshots/), [source walkthrough and reference answers](IMPLEMENTATION-WALKTHROUGH.md).
-- [Prepared submission text](SUBMISSION-DRAFT.md), ready to copy into the actual assessment destination once supplied.
+- [Submission text and send record](SUBMISSION-DRAFT.md).
 
 The public repository, live page and database readiness endpoint returned HTTP 200 during final handoff checks on 18 December 2026. This availability check supplements the recorded live workflow and CI results; it does not rerun those tests.
 
